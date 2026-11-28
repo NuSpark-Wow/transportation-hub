@@ -36,6 +36,7 @@ module.exports = async (req, res) => {
   const allowed = (process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',') : DEFAULT_ORIGINS).map(s => s.trim());
   const sameHost = origin && req.headers.host && origin.replace(/^https?:\/\//, '') === req.headers.host;
   if (origin && !sameHost && !allowed.includes(origin)) return res.status(403).json({ error: 'Not allowed' });
+  if (req.method === 'POST' && !(await require('./_lwgate')(req, res, 'transportation-hub'))) return; // LearnWow member gate: visitors share 8 tries across all tools
   if (allowed.includes(origin)) res.setHeader('Access-Control-Allow-Origin', origin);
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
