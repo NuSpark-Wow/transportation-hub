@@ -13,6 +13,23 @@ Voice: warm, plain-spoken, encouraging, like a great teacher who loves this stuf
 Keep examples national, not local. The simulator is simplified for learning; never present it as a certified flight trainer, and never give advice for flying a real aircraft without a certified instructor.
 Do not open with phrases like "I noticed" or "Looking at this". Lead with substance.`;
 
+const ROUTE_SYSTEM = `You plan routes for The Transportation Hub, a learning flight simulator with a small single-engine training airplane.
+Return ONLY one JSON object, no markdown, no extra text, with exactly this shape:
+{"valid":true,"message":"...","from":{"name":"City, ST","airport":"Airport Name (CODE)","lat":0,"lon":0},"to":{"name":"City, ST","airport":"Airport Name (CODE)","lat":0,"lon":0},
+"departure":{"biome":"farmland","time":"day","weather":"clear","windFrom":270,"windKt":8},
+"enroute":{"biome":"farmland","time":"day","weather":"clear","windFrom":270,"windKt":8},
+"arrival":{"biome":"farmland","time":"day","weather":"clear","windFrom":270,"windKt":8},
+"facts":["...","...","...","..."]}
+Rules:
+- "name": tidy place name (city plus state, province or country). "airport": the main airport serving that place, with its common name and code only if you are sure of the code.
+- lat/lon: the airport's real coordinates, as numbers.
+- biome is one of: farmland, desert, forest, snow, coast, mountains, city. Pick what the real landscape around that place or along the route looks like.
+- time is one of: day, morning, sunset, night. weather is one of: clear, cloudy, fog, rain. Mix them for an interesting but realistic trip. windKt is 0 to 15. windFrom is 0 to 359 degrees.
+- message: if valid, a 2 to 3 sentence pilot-style briefing about the trip, warm and fun. If not valid, one or two friendly sentences saying why and suggesting a route that would work.
+- facts: 4 short, true, surprising facts about the airports, the cities or the landscape along the route. Only facts you are confident are accurate; use fewer if unsure.
+- Set "valid":false if a place can't be identified, isn't a real place on Earth, both places are the same, or a small single-engine trainer couldn't sensibly fly it (for example a long ocean crossing like Los Angeles to Hawaii). Long trips over land are valid; the simulator flies a short slice of each part.
+- If valid is false, the other fields may be omitted.`;
+
 module.exports = async (req, res) => {
   const origin = req.headers.origin || '';
   const allowed = (process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',') : DEFAULT_ORIGINS).map(s => s.trim());
@@ -27,25 +44,40 @@ module.exports = async (req, res) => {
 
   let body = req.body || {};
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
-  const mode = body.mode === 'debrief' ? 'debrief' : 'question';
+  const mode = ['debrief', 'route'].includes(body.mode) ? body.mode : 'question';
   const clip = (v, n) => String(v == null ? '' : v).slice(0, n);
 
   let system = BASE, user, maxTokens;
-  if (mode === 'debrief') {
-    system += `
+  if (mode === 'route') {
+    system = ROUTE_SYSTEM;
+    user = `From: ${clip(body.from, 120)}\nTo: ${clip(body.to, 120)}`;
+    maxTokens = 900;
+  } else if (mode === 'debrief') {
+    const run = body.run || {};
+    const exam = run.helpMode === 'checkride';
+    system += exam ? `
+This flight was a CHECKRIDE. Write as a friendly but exacting flight examiner. Start with one line: "Result: PASSED" or "Result: NOT YET" (use checkridePassed from the data). Then grade each task as Satisfactory or Needs Work with a short reason.
+Write about twice as long as a normal summary (roughly 600 to 800 words), using these markdown headings exactly:
+### Examiner's Summary
+### Task-by-Task Grades
+### What Met the Standard
+### What to Practice Before Your Next Checkride
+### How It Really Works
+### Wow...Who Knew?` : `
 Write a debrief report about twice as long as a normal summary (roughly 600 to 800 words), using these markdown headings exactly:
 ### How Your Flight Went
 ### What You Did Well
 ### What to Work On
 ### How It Really Works
 ### Wow...Who Knew?
-### Try This Next Time
-Use the person's actual numbers. "How It Really Works" explains the real science behind this part of flying. "Wow...Who Knew?" is one surprising, true fact. Use short paragraphs and a few bullets. End with one line inviting them to ask a follow-up question below.`;
-    user = 'Here is the flight data as JSON:\n' + clip(JSON.stringify(body.run || {}), 4000);
-    maxTokens = 1600;
+### Try This Next Time`;
+    system += `
+Use the person's actual numbers, route and conditions. "How It Really Works" explains the real science behind this part of flying. "Wow...Who Knew?" is one surprising, true fact, tied to their route if possible. If Mr. Paul flew some steps for them (flownByMrPaul), mention it kindly and encourage trying those steps solo. Use short paragraphs and a few bullets. End with one line inviting them to ask a follow-up question below.`;
+    user = 'Here is the flight data as JSON:\n' + clip(JSON.stringify(run), 5000);
+    maxTokens = 1700;
   } else {
     system += `
-Answer the person's question in about 120 to 250 words. If the question is unclear or could mean several things, ask one short clarifying question instead of guessing. If they ask about their flight, use the flight data and debrief provided.`;
+Answer the person's question in about 120 to 250 words. If the question is unclear or could mean several things, ask one short clarifying question instead of guessing. If flight data is provided (live or finished), use it to make the answer specific: what to look at, what to do with the controls, and why.`;
     let ctx = '';
     if (body.run) ctx += 'Flight data: ' + clip(JSON.stringify(body.run), 3000) + '\n';
     if (body.report) ctx += 'Debrief they received: ' + clip(body.report, 4000) + '\n';
@@ -73,6 +105,12 @@ Answer the person's question in about 120 to 250 words. If the question is uncle
     const j = await r.json();
     if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || 'AI error' });
     const text = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n').trim();
+    if (mode === 'route') {
+      const m = text.match(/\{[\s\S]*\}/);
+      if (!m) return res.status(502).json({ error: 'Could not plan route' });
+      try { return res.status(200).json(JSON.parse(m[0])); }
+      catch (e) { return res.status(502).json({ error: 'Could not plan route' }); }
+    }
     return res.status(200).json({ text });
   } catch (e) {
     return res.status(500).json({ error: 'Request failed' });
