@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Transportation Hub | Learn...Wow!</title>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<style>
+:root{
+  --navy:#0f2742; --navy2:#173a5e; --sky:#4aa8ff; --amber:#ffb627; --amber2:#ff8c1a;
+  --ink:#1b2430; --muted:#5b6b7f; --card:#ffffff; --bg:#eef4fb; --green:#2bb673; --red:#e5484d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:14px}
+header.top{text-align:center;padding:10px 0 6px}
+header.top h1{margin:0;font-size:clamp(26px,4vw,40px);color:var(--navy);letter-spacing:.5px}
+header.top .tag{margin:4px 0 0;font-weight:700;color:var(--amber2);letter-spacing:3px;text-transform:uppercase;font-size:14px}
+.banner{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0 16px}
+.banner .tile{border-radius:12px;overflow:hidden;aspect-ratio:3/2;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(15,39,66,.15)}
+.banner .tile svg{width:92%;height:92%}
+.t-air{background:linear-gradient(#5fb8ff,#cfe9ff)} .t-boat{background:linear-gradient(#7fd0ff,#2a86c9)}
+.t-train{background:linear-gradient(#ffd27a,#f6a23c)} .t-car{background:linear-gradient(#9aa7b8,#4b5868)}
+.t-jet{background:linear-gradient(#1f4f8f,#79b6ff)} .t-ship{background:linear-gradient(#a7e3ff,#1c6aa8)}
+@media(max-width:640px){.banner{grid-template-columns:repeat(3,1fr)}}
+.screen{display:none} .screen.active{display:block}
+h2.sec{color:var(--navy);margin:18px 0 8px;font-size:20px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.vcard{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 2px 10px rgba(15,39,66,.1);display:flex;gap:12px;align-items:center;border:2px solid transparent;text-align:left}
+.vcard.live{border-color:var(--amber)} .vcard.live:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(15,39,66,.18)}
+.vcard .ic{width:96px;flex:0 0 96px;aspect-ratio:3/2;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.vcard .ic svg{width:90%;height:90%}
+.vcard h3{margin:0 0 4px;color:var(--navy)} .vcard p{margin:0;color:var(--muted);font-size:14px;line-height:1.35}
+.pill{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:20px;margin-top:6px}
+.pill.go{background:var(--amber);color:var(--navy)} .pill.soon{background:#dde5ef;color:var(--muted)}
+.vcard.soon{opacity:.75;cursor:default}
+.intro{background:var(--navy);color:#fff;border-radius:14px;padding:16px 18px;line-height:1.5}
+.intro b{color:var(--amber)}
+.mods{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+@media(max-width:800px){.mods{grid-template-columns:1fr}}
+.mod{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(15,39,66,.1);display:flex;flex-direction:column}
+.mod .num{font-size:12px;font-weight:800;color:var(--amber2);letter-spacing:2px}
+.mod h3{margin:2px 0 4px;color:var(--navy);font-size:24px}
+.mod .sub{color:var(--muted);margin:0 0 10px;font-size:14px}
+.mod ul{padding-left:18px;margin:0 0 12px;font-size:14px;line-height:1.45;flex:1}
+.btn{text-decoration:none;display:inline-block;border:none;border-radius:10px;padding:10px 16px;font-weight:800;font-size:15px}
+.btn.pri{background:var(--amber);color:var(--navy)} .btn.pri:hover{background:#ffc84f}
+.btn.sec{background:var(--navy2);color:#fff} .btn.ghost{background:#e3ebf5;color:var(--navy)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ask{background:#fff;border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 2px 10px rgba(15,39,66,.1)}
+.ask label{font-weight:800;color:var(--navy)} .ask .ex{color:var(--muted);font-size:13px;margin:4px 0 6px}
+.ask textarea{width:100%;min-height:60px;border-radius:10px;border:1px solid #c9d6e6;padding:10px;font:inherit;resize:vertical}
+.answer{margin-top:10px;line-height:1.55}
+.answer h4{color:var(--navy);margin:14px 0 4px;font-size:17px}
+.answer .q{background:#eef4fb;border-left:4px solid var(--amber);padding:6px 10px;border-radius:6px;margin:12px 0 6px;font-weight:600}
+/* SIM */
+.simbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--navy);padding:8px;border-radius:12px 12px 0 0}
+.simbar .title{color:#fff;font-weight:800;margin-right:auto;padding:0 6px}
+.simbar button{background:#25507d;color:#fff;border:none;border-radius:8px;padding:7px 11px;font-weight:700;font-size:13px}
+.simbar button:hover{background:#2f6299} .simbar button.warn{background:#a8323a}
+.viewwrap{position:relative;height:min(52vh,460px);min-height:270px;background:#9fd3ff;overflow:hidden}
+#view{width:100%;height:100%;display:block}
+.cowl{position:absolute;left:50%;bottom:-70px;transform:translateX(-50%);width:46%;height:120px;background:radial-gradient(ellipse at 50% 0%,#3b4654,#1d242d 70%);border-radius:50% 50% 0 0;pointer-events:none}
+.prop{position:absolute;left:50%;bottom:-40px;transform:translateX(-50%);width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(40,40,40,.0) 30%,rgba(60,60,60,.07) 60%,rgba(40,40,40,0) 72%);pointer-events:none;display:none}
+.prop.on{display:block;animation:spin .12s linear infinite}
+@keyframes spin{to{transform:translateX(-50%) rotate(360deg)}}
+.mission{position:absolute;top:10px;left:10px;width:min(280px,60%);background:rgba(15,39,66,.82);color:#fff;border-radius:12px;padding:10px 12px;font-size:13px}
+.mission h4{margin:0 0 6px;color:var(--amber);font-size:14px}
+.mission ol{margin:0;padding-left:18px} .mission li{margin:2px 0;opacity:.75;font-size:12px}
+.mission li.cur{font-size:13px}
+@media(max-width:700px){.mission li:not(.cur){display:none}.mission{font-size:12px}}
+.mission li.cur{opacity:1;font-weight:800} .mission li.done{opacity:.6;text-decoration:line-through}
+.bar{height:6px;background:rgba(255,255,255,.2);border-radius:4px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--amber)}
+.papi{position:absolute;top:10px;right:10px;background:rgba(15,39,66,.82);color:#fff;border-radius:12px;padding:8px 10px;font-size:12px;text-align:center;display:none}
+.papi .lights{display:flex;gap:6px;justify-content:center;margin:4px 0}
+.papi .lights span{width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff}
+.papi .lights span.r{background:#ff3b3b;box-shadow:0 0 6px #ff3b3b}
+.rwymark{position:absolute;display:none;transform:translate(-50%,-100%);color:#ffb627;font-weight:900;font-size:12px;text-shadow:0 1px 2px #000;pointer-events:none;padding-bottom:16px;white-space:nowrap}
+.rwymark:after{content:'';position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:26px;height:12px;border:3px solid #ffb627;border-top:none}
+.warnbox{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);background:var(--red);color:#fff;font-weight:900;padding:8px 18px;border-radius:10px;font-size:20px;letter-spacing:2px;display:none}
+.coach{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:10px;align-items:flex-end;pointer-events:none}
+.coach .face{width:46px;height:46px;flex:0 0 46px;border-radius:50%;background:var(--amber);color:var(--navy);font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px;border:3px solid #fff}
+.coach .bubble{background:#fff;color:var(--ink);border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:14px;max-width:520px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.coach .bubble b{color:var(--amber2)}
+.pausedov{position:absolute;inset:0;background:rgba(15,39,66,.55);color:#fff;display:none;align-items:center;justify-content:center;font-size:30px;font-weight:900;letter-spacing:4px}
+.overlay{position:absolute;inset:0;background:rgba(15,39,66,.88);color:#fff;display:none;overflow:auto;padding:16px}
+.overlay.show{display:block}
+.overlay h3{margin:0 0 4px;color:var(--amber)} .overlay p{margin:4px 0 10px}
+.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(max-width:640px){.checks{grid-template-columns:1fr}}
+.chk{background:#173a5e;border:2px solid #2c5c8e;color:#fff;border-radius:10px;padding:9px 10px;text-align:left;font-size:14px}
+.chk b{display:block} .chk small{opacity:.8;display:none}
+.chk.done{border-color:var(--green);background:#14523a} .chk.done small{display:block}
+.chk:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:linear-gradient(#2a333d,#1a2027);padding:10px;border-radius:0 0 12px 12px}
+.six{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+@media(max-width:760px){.six{grid-template-columns:repeat(3,1fr)}}
+.gauge{background:none;border:none;padding:0;text-align:center;color:#cfd8e3;font-size:11px;font-weight:700}
+.gauge canvas{width:100%;max-width:150px;aspect-ratio:1;display:block;margin:0 auto 2px}
+.readout{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}
+.readout div{background:#0e1318;border-radius:8px;padding:6px;text-align:center;color:#7dff9a;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px}
+.readout div small{display:block;color:#8fa0b3;font-size:10px;font-family:inherit}
+@media(max-width:560px){.readout{grid-template-columns:repeat(3,1fr)}}
+.ctls{display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:10px;align-items:center}
+@media(max-width:760px){.ctls{grid-template-columns:1fr 1fr}.ctls .yoke{grid-column:1/-1}}
+.yoke{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,48px);gap:6px;justify-content:center}
+.cb{background:#3a4654;color:#fff;border:2px solid #56657a;border-radius:10px;font-weight:800;font-size:13px;user-select:none;-webkit-user-select:none;touch-action:none}
+.cb:active,.cb.on{background:var(--amber);color:var(--navy);border-color:var(--amber)}
+.thr{display:flex;flex-direction:column;align-items:center;color:#cfd8e3;font-size:12px;font-weight:700}
+.thr input{width:100%;accent-color:var(--amber)}
+.side{display:flex;flex-direction:column;gap:6px}
+.side .row .cb{flex:1;padding:9px 4px}
+.keys{color:#8fa0b3;font-size:12px;margin-top:8px;text-align:center}
+.keys label{margin-left:10px;color:#cfd8e3}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.show{display:flex}
+.modal .box{background:#fff;border-radius:14px;max-width:440px;padding:18px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.modal h3{margin:0 0 6px;color:var(--navy)} .modal p{line-height:1.5;margin:0 0 12px}
+/* results */
+.res{background:#fff;border-radius:14px;padding:18px;box-shadow:0 2px 10px rgba(15,39,66,.1)}
+.res h2{margin:0;color:var(--navy)} .stars{font-size:32px;color:var(--amber);letter-spacing:4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stats div{background:#eef4fb;border-radius:10px;padding:10px;text-align:center}
+.stats b{display:block;font-size:20px;color:var(--navy)} .stats small{color:var(--muted)}
+.report{border-top:2px solid #e3ebf5;margin-top:12px;padding-top:8px}
+.loading{color:var(--muted);font-style:italic}
+.another{background:#eef4fb;border-radius:12px;padding:12px;margin-top:14px}
+footer.ft{text-align:center;color:var(--muted);font-size:12px;padding:18px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>The Transportation Hub</h1>
+    <p class="tag">Start. Journey. Finish.</p>
+  </header>
+
+  <div class="banner" id="banner"></div>
+
+  <!-- HUB -->
+  <section class="screen active" id="s-hub">
+    <div class="intro">Take the controls of real vehicles and learn how they actually work. Every vehicle has three parts: <b>Start</b> (checklists, engines on, and getting moving), <b>Journey</b> (keeping it steady when conditions change) and <b>Finish</b> (bringing it home safely). Mr. Paul coaches you the whole way.</div>
+    <h2 class="sec">Beginner</h2>
+    <div class="grid" id="g-beg"></div>
+    <h2 class="sec">Advanced</h2>
+    <div class="grid" id="g-adv"></div>
+  </section>
+
+  <!-- VEHICLE -->
+  <section class="screen" id="s-vehicle">
+    <div class="row" style="justify-content:space-between">
+      <h2 class="sec" style="margin:6px 0">Airplane: Small Trainer</h2>
+      <button class="btn ghost" data-act="home">Back to Start</button>
+    </div>
+    <div class="intro">You're flying a four-seat, single-engine trainer, the kind most pilots learn in. Pick a part of the flight, or do all three in order.</div>
+    <div class="mods" id="mods"></div>
+    <div class="ask">
+      <label for="askv">Got a question about airplanes? Ask Mr. Paul.</label>
+      <div class="ex">Example: Why do planes take off into the wind?</div>
+      <textarea id="askv"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="askvBtn">Ask Mr. Paul</button></div>
+      <div class="answer" id="askvOut"></div>
+    </div>
+  </section>
+
+  <!-- SIM -->
+  <section class="screen" id="s-sim">
+    <div class="simbar">
+      <span class="title" id="simTitle">Airplane: Start</span>
+      <button id="bPause">Pause</button>
+      <button id="bRestart">Restart</button>
+      <button id="bStop" class="warn">Stop</button>
+      <button id="bClose">Close</button>
+      <button data-act="home">Back to Start</button>
+      <button id="bMute">Sound: On</button>
+    </div>
+    <div class="viewwrap" id="viewwrap">
+      <canvas id="view"></canvas>
+      <div class="cowl"></div><div class="prop" id="prop"></div>
+      <div class="mission"><h4 id="mTitle">Mission</h4><ol id="mList"></ol><div class="bar"><i id="mBar"></i></div></div>
+      <div class="papi" id="papi">PAPI lights<div class="lights" id="papiL"><span></span><span></span><span></span><span></span></div><div id="papiTxt">On path</div><div id="distTxt"></div></div>
+      <div class="rwymark" id="rwymark">RWY 36</div>
+      <div class="warnbox" id="warn">STALL</div>
+      <div class="coach"><div class="face">Mr.<br>Paul</div><div class="bubble" id="coach">Welcome aboard!</div></div>
+      <div class="pausedov" id="pausedov">PAUSED</div>
+      <div class="overlay" id="preflight">
+        <h3>Preflight Checklist</h3>
+        <p>Real pilots never skip this. Tap each item in order. The last one starts the engine.</p>
+        <div class="checks" id="checks"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="six" id="six"></div>
+      <div class="readout">
+        <div><small>SPEED</small><span id="rSpd">0</span> kt</div>
+        <div><small>ALTITUDE</small><span id="rAlt">0</span> ft</div>
+        <div><small>HEADING</small><span id="rHdg">000</span>°</div>
+        <div><small>CLIMB</small><span id="rVs">0</span> fpm</div>
+        <div><small>THROTTLE</small><span id="rThr">0</span>%</div>
+        <div><small>FLAPS</small><span id="rFlp">0</span>°</div>
+      </div>
+      <div class="ctls">
+        <div class="thr">THROTTLE<input type="range" id="thr" min="0" max="100" value="0"><span>Slide or use W / S</span></div>
+        <div class="yoke">
+          <span></span><button class="cb" data-ctl="up">Nose Up</button><span></span>
+          <button class="cb" data-ctl="left">Bank L</button><button class="cb" data-ctl="down">Nose Dn</button><button class="cb" data-ctl="right">Bank R</button>
+        </div>
+        <div class="side">
+          <div class="row"><button class="cb" id="flUp">Flaps Up</button><button class="cb" id="flDn">Flaps Down</button></div>
+          <div class="row"><button class="cb" data-ctl="brake">Brakes (hold)</button></div>
+        </div>
+      </div>
+      <div class="keys">Keyboard: ↑ ↓ nose, ← → bank, W / S throttle, F / V flaps, B brakes, P pause
+        <label><input type="checkbox" id="invert"> Invert pitch (like a real yoke)</label></div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen" id="s-results">
+    <div class="res">
+      <div class="row" style="justify-content:space-between">
+        <div><h2 id="resTitle">Flight Complete</h2><div class="stars" id="resStars">★★★</div></div>
+        <div class="row">
+          <button class="btn pri" id="resAgain">Fly Again</button>
+          <button class="btn sec" id="resNext">Next Part</button>
+          <button class="btn ghost" id="resClose">Close</button>
+          <button class="btn ghost" data-act="home">Back to Start</button>
+        </div>
+      </div>
+      <p id="resMsg"></p>
+      <div class="stats" id="resStats"></div>
+      <div class="report">
+        <h3 style="color:var(--navy);margin:6px 0">Mr. Paul's Debrief</h3>
+        <div class="answer" id="report"><p class="loading">Mr. Paul is writing your debrief...</p></div>
+      </div>
+      <div class="ask" style="box-shadow:none;background:#f6f9fd">
+        <label for="askr">Got a question about your flight?</label>
+        <div class="ex">Example: Why did I lose speed when I pulled the nose up?</div>
+        <textarea id="askr"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn pri" id="askrBtn">Ask Mr. Paul</button></div>
+        <div class="answer" id="askrOut"></div>
+      </div>
+      <div class="another">
+        <b>Want another look?</b> Copy your debrief and paste it into another AI for a second opinion.
+        <div class="row" style="margin-top:8px">
+          <button class="btn sec" id="copyRep">Copy Debrief</button>
+          <a class="btn ghost" href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT</a>
+          <a class="btn ghost" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a>
+          <a class="btn ghost" href="https://gemini.google.com/" target="_blank" rel="noopener">Open Gemini</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="ft">The Transportation Hub · a Learn...Wow! experience from NuSpark Publishing · Simplified simulator for learning, not a certified flight trainer.</footer>
+</div>
+
+<div class="modal" id="modal"><div class="box"><h3 id="mdT"></h3><p id="mdP"></p><button class="btn pri" id="mdX">Got it</button></div></div>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ---------- ICONS ---------- */
+const ICONS = {
+air:`<svg viewBox="0 0 120 80"><ellipse cx="60" cy="42" rx="40" ry="7" fill="#fff"/><path d="M48 40 L30 16 L40 16 L66 40Z" fill="#f2f6fb"/><path d="M48 44 L32 66 L42 66 L66 44Z" fill="#dfe8f2"/><path d="M22 40 L14 28 L20 28 L30 40Z" fill="#ffb627"/><rect x="99" y="30" width="3" height="24" rx="1.5" fill="#333"/><circle cx="92" cy="40" r="2.5" fill="#1b2430"/><circle cx="84" cy="40" r="2.5" fill="#1b2430"/><rect x="18" y="40" width="80" height="2" fill="#ff8c1a"/></svg>`,
+boat:`<svg viewBox="0 0 120 80"><path d="M18 46 L102 46 L92 60 L28 60Z" fill="#fff"/><rect x="44" y="34" width="30" height="12" rx="2" fill="#ffb627"/><rect x="48" y="37" width="7" height="5" fill="#1b5f93"/><rect x="58" y="37" width="7" height="5" fill="#1b5f93"/><path d="M8 66 Q20 60 32 66 T56 66 T80 66 T104 66 T120 66" stroke="#fff" stroke-width="3" fill="none"/></svg>`,
+train:`<svg viewBox="0 0 120 80"><rect x="18" y="26" width="64" height="28" rx="4" fill="#173a5e"/><rect x="82" y="34" width="22" height="20" rx="3" fill="#173a5e"/><rect x="26" y="31" width="12" height="10" fill="#cfe9ff"/><rect x="44" y="31" width="12" height="10" fill="#cfe9ff"/><rect x="62" y="31" width="12" height="10" fill="#cfe9ff"/><rect x="88" y="20" width="8" height="14" fill="#173a5e"/><circle cx="32" cy="58" r="6" fill="#1b2430"/><circle cx="56" cy="58" r="6" fill="#1b2430"/><circle cx="92" cy="58" r="6" fill="#1b2430"/><rect x="6" y="64" width="108" height="3" fill="#5b3a1a"/></svg>`,
+car:`<svg viewBox="0 0 120 80"><path d="M14 52 L20 40 L44 36 L56 26 L82 26 L94 38 L108 42 L108 52Z" fill="#ffb627"/><path d="M58 30 L80 30 L88 38 L52 38Z" fill="#cfe9ff"/><circle cx="62" cy="45" r="6" fill="#fff"/><text x="62" y="49" font-size="9" text-anchor="middle" font-weight="900" fill="#1b2430">7</text><circle cx="34" cy="54" r="8" fill="#1b2430"/><circle cx="90" cy="54" r="8" fill="#1b2430"/><rect x="0" y="62" width="120" height="3" fill="#fff" opacity=".6"/></svg>`,
+jet:`<svg viewBox="0 0 120 80"><path d="M10 42 Q60 34 110 40 Q60 48 10 44Z" fill="#fff"/><path d="M62 40 L36 12 L46 12 L78 40Z" fill="#e6eef7"/><path d="M62 43 L36 70 L46 70 L78 43Z" fill="#cbd8e6"/><path d="M18 41 L10 26 L17 26 L28 41Z" fill="#ffb627"/><circle cx="102" cy="40" r="2" fill="#173a5e"/></svg>`,
+ship:`<svg viewBox="0 0 120 80"><path d="M8 48 L112 48 L100 62 L18 62Z" fill="#fff"/><rect x="20" y="38" width="80" height="10" fill="#f2f6fb"/><rect x="28" y="30" width="62" height="8" fill="#e3ebf5"/><rect x="38" y="23" width="40" height="7" fill="#d6e1ee"/><rect x="66" y="12" width="9" height="11" fill="#ff8c1a"/><g fill="#1b5f93"><rect x="24" y="41" width="5" height="4"/><rect x="34" y="41" width="5" height="4"/><rect x="44" y="41" width="5" height="4"/><rect x="54" y="41" width="5" height="4"/><rect x="64" y="41" width="5" height="4"/><rect x="74" y="41" width="5" height="4"/><rect x="84" y="41" width="5" height="4"/></g></svg>`
+};
+const VEHICLES = [
+ {k:'air',cls:'t-air',name:'Airplane',lvl:'beg',live:true,desc:'Preflight, takeoff, holding course and landing a small trainer.'},
+ {k:'boat',cls:'t-boat',name:'Boat',lvl:'beg',desc:'Leave the harbor, steer through wakes and dock at the marina.'},
+ {k:'train',cls:'t-train',name:'Train',lvl:'beg',desc:'Read signals, hold the speed limit and stop right at the platform.'},
+ {k:'car',cls:'t-car',name:'Stock Car',lvl:'beg',desc:'Leave pit road, draft, take a pit stop and race to the checkered flag.'},
+ {k:'jet',cls:'t-jet',name:'Jet',lvl:'adv',desc:'Full-thrust takeoff, climb to cruise, turbulence and a crosswind landing.'},
+ {k:'ship',cls:'t-ship',name:'Cruise Ship',lvl:'adv',desc:'Leave port with tugboats, cross open sea and ease into the berth.'}
+];
+const $ = s => document.querySelector(s);
+$('#banner').innerHTML = VEHICLES.map(v=>`<div class="tile ${v.cls}">${ICONS[v.k]}</div>`).join('');
+for(const v of VEHICLES){
+  const el = document.createElement(v.live?'button':'div');
+  el.className = 'vcard ' + (v.live?'live':'soon');
+  el.innerHTML = `<div class="ic ${v.cls}">${ICONS[v.k]}</div><div><h3>${v.name}</h3><p>${v.desc}</p><span class="pill ${v.live?'go':'soon'}">${v.live?'Take the Controls':'Coming Soon'}</span></div>`;
+  if(v.live) el.onclick = ()=>show('vehicle');
+  $(v.lvl==='beg'?'#g-beg':'#g-adv').appendChild(el);
+}
+
+/* ---------- SCREENS ---------- */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id==='s-'+id));
+  if(id!=='sim') stopLoop();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.addEventListener('click', e=>{ const a=e.target.closest('[data-act="home"]'); if(a){ engineSound(false); show('hub'); }});
+
+/* ---------- MODULE DATA ---------- */
+const MODS = {
+ start:{n:'PART 1',title:'Start',sub:'Preflight, engine start and takeoff',
+   learn:['<b>Four forces:</b> lift pulls up, weight pulls down, thrust pushes forward, drag holds you back. You take off when lift beats weight.',
+          '<b>Wings make lift</b> by pushing air downward. The air pushes back up on the wing (Newton\'s third law).',
+          '<b>Rotation speed:</b> around 55 knots in a small trainer. That\'s when you gently raise the nose.',
+          '<b>Checklists</b> exist because memory fails. Pilots with 20,000 hours still use them.'],
+   tasks:['Complete the preflight checklist','Full throttle for takeoff','Rotate (raise the nose) at 55 knots','Climb to 1,000 feet']},
+ journey:{n:'PART 2',title:'Journey',sub:'Hold your course, turn, climb and ride out a gust',
+   learn:['<b>Raise the nose to climb, lower it to descend.</b> Add throttle to keep your speed up in a climb.',
+          '<b>To turn, you bank.</b> Tilting the wings tilts the lift, and that sideways pull curves your path.',
+          '<b>Standard-rate turn:</b> 3° per second, a full circle in 2 minutes.',
+          '<b>Altimeters measure air pressure.</b> The higher you go, the thinner the air.'],
+   tasks:['Hold 3,000 ft and heading 090 for 15 seconds','Turn right to heading 180','Climb to 4,000 feet','Gust! Get steady and hold 4,000 ft for 15 seconds','Descend to 3,000 feet','Turn left to heading 360, back toward the airport']},
+ finish:{n:'PART 3',title:'Finish',sub:'Approach, flare, landing and full stop',
+   learn:['<b>Normal approach:</b> a 3° glide path, about 300 feet of descent for every mile.',
+          '<b>PAPI lights</b> next to the runway: 2 white + 2 red = on path. All white = too high, all red = too low.',
+          '<b>Flaps</b> let you fly slower and steeper without stalling.',
+          '<b>The flare:</b> just above the runway, raise the nose a little so the main wheels touch first, gently.'],
+   tasks:['Line up with the runway centerline','Slow below 100 knots and set flaps','Ride the glide path (2 white, 2 red)','Full flaps (30°) inside 2 miles','Touch down gently on the runway','Brake to a full stop']}
+};
+const ORDER = ['start','journey','finish'];
+$('#mods').innerHTML = ORDER.map(k=>{const m=MODS[k];return `<div class="mod"><div class="num">${m.n}</div><h3>${m.title}</h3><p class="sub">${m.sub}</p><ul>${m.learn.map(l=>`<li>${l}</li>`).join('')}</ul><button class="btn pri" data-mod="${k}">Fly ${m.title}</button></div>`}).join('');
+document.querySelectorAll('[data-mod]').forEach(b=>b.onclick=()=>startModule(b.dataset.mod));
+
+/* ---------- GAUGE INFO ---------- */
+const GAUGES = [
+ {id:'asi',name:'Airspeed',t:'Airspeed Indicator',p:'How fast you\'re moving through the air, in knots (1 knot is about 1.15 mph). White arc = safe range for flaps, green = normal, yellow = caution, red line = never exceed.'},
+ {id:'ai',name:'Attitude',t:'Attitude Indicator',p:'Shows your nose and wings compared to the horizon, so you can fly level even inside a cloud. A spinning gyroscope keeps it steady.'},
+ {id:'alt',name:'Altimeter',t:'Altimeter',p:'Your height above sea level, measured from air pressure. Long hand = hundreds of feet, short hand = thousands.'},
+ {id:'tc',name:'Turn',t:'Turn Coordinator',p:'Shows how fast you\'re turning. Line the little wing up with the L or R mark for a standard-rate turn: 3° per second, a full circle in 2 minutes.'},
+ {id:'hi',name:'Heading',t:'Heading Indicator',p:'Your direction, like a compass. 0/360 is north, 090 east, 180 south, 270 west. The orange bug marks your target heading.'},
+ {id:'vsi',name:'Climb',t:'Vertical Speed Indicator',p:'How fast you\'re climbing or descending, in feet per minute. Needle up = climbing, needle down = descending.'}
+];
+$('#six').innerHTML = GAUGES.map(g=>`<button class="gauge" data-g="${g.id}"><canvas id="g-${g.id}" width="220" height="220"></canvas>${g.name} ⓘ</button>`).join('');
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=GAUGES.find(x=>x.id===b.dataset.g);modal(g.t,g.p+' <br><br><i>Wow...Who Knew? Pilots call these six instruments the "six pack."</i>');});
+function modal(t,p){ $('#mdT').textContent=t; $('#mdP').innerHTML=p; $('#modal').classList.add('show'); if(running&&!paused) togglePause(); }
+$('#mdX').onclick=()=>$('#modal').classList.remove('show');
+
+/* ---------- 3D WORLD ---------- */
+const D2R = Math.PI/180;
+let renderer, scene, camera, papiMeshes=[], worldBuilt=false;
+function rnd(a,b){return a+Math.random()*(b-a)}
+function buildWorld(){
+  const canvas = $('#view');
+  renderer = new THREE.WebGLRenderer({canvas, antialias:true, logarithmicDepthBuffer:true});
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio||1));
+  scene = new THREE.Scene();
+  const skyC = new THREE.Color(0x9fd3ff);
+  scene.background = skyC; scene.fog = new THREE.Fog(skyC, 26000, 95000);
+  camera = new THREE.PerspectiveCamera(56, 1, 1, 150000);
+  camera.rotation.order = 'YXZ';
+  scene.add(new THREE.HemisphereLight(0xdff1ff, 0x5a7a3a, 0.9));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.9); sun.position.set(0.5,1,0.3); scene.add(sun);
+  // farmland
+  const fc = document.createElement('canvas'); fc.width=fc.height=256; const fx=fc.getContext('2d');
+  const cols=['#6f9e4c','#7fae55','#8bb35a','#a5b863','#b9a76a','#5f8f43','#93a85c','#c2b27a'];
+  fx.fillStyle='#78a650'; fx.fillRect(0,0,256,256);
+  for(let i=0;i<40;i++){fx.fillStyle=cols[i%cols.length]; fx.fillRect(Math.floor(rnd(0,8))*32,Math.floor(rnd(0,8))*32,Math.floor(rnd(1,4))*32,Math.floor(rnd(1,4))*32);}
+  fx.strokeStyle='rgba(60,80,40,.35)'; fx.lineWidth=2; for(let i=0;i<=256;i+=64){fx.beginPath();fx.moveTo(i,0);fx.lineTo(i,256);fx.stroke();fx.beginPath();fx.moveTo(0,i);fx.lineTo(256,i);fx.stroke();}
+  const ft = new THREE.CanvasTexture(fc); ft.wrapS=ft.wrapT=THREE.RepeatWrapping; ft.repeat.set(150,150); ft.anisotropy=8;
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(240000,240000), new THREE.MeshLambertMaterial({map:ft}));
+  ground.rotation.x=-Math.PI/2; scene.add(ground);
+  // airport apron
+  const apron = new THREE.Mesh(new THREE.PlaneGeometry(1600,4400), new THREE.MeshLambertMaterial({color:0xd9d4bc}));
+  apron.rotation.x=-Math.PI/2; apron.position.set(250,0.3,-1500); scene.add(apron);
+  // runway texture
+  const rc=document.createElement('canvas'); rc.width=128; rc.height=2048; const r=rc.getContext('2d');
+  r.fillStyle='#3d4148'; r.fillRect(0,0,128,2048);
+  r.fillStyle='#f4f4f4';
+  for(let y=150;y<1900;y+=60) r.fillRect(62,y,4,32);
+  for(const y0 of [8,1990]) for(let i=0;i<8;i++) r.fillRect(10+i*14+(i>3?8:0),y0,8,50);
+  r.fillRect(4,0,3,2048); r.fillRect(121,0,3,2048);
+  r.font='bold 64px Arial'; r.textAlign='center'; r.fillText('36',64,1960);
+  r.save(); r.translate(64,88); r.rotate(Math.PI); r.fillText('18',0,0); r.restore();
+  const rt=new THREE.CanvasTexture(rc); rt.anisotropy=8;
+  const rw=new THREE.Mesh(new THREE.PlaneGeometry(120,3000), new THREE.MeshLambertMaterial({map:rt}));
+  rw.rotation.x=-Math.PI/2; rw.position.set(0,0.6,-1500); scene.add(rw);
+  const alm=new THREE.MeshBasicMaterial({color:0xfff6d8}); for(let z=200;z<=2400;z+=200){ const al=new THREE.Mesh(new THREE.SphereGeometry(z%600?5:8,8,6),alm); al.position.set(0,5,z); scene.add(al); if(z===1000) for(const dx of [-40,-25,25,40]){ const b=al.clone(); b.position.x=dx; scene.add(b);} }
+  // hangars + tower
+  const hm=new THREE.MeshLambertMaterial({color:0xd8dde4});
+  for(let i=0;i<4;i++){const h=new THREE.Mesh(new THREE.BoxGeometry(120,45,100),hm);h.position.set(520,22,-700-i*170);scene.add(h);}
+  const tw=new THREE.Mesh(new THREE.CylinderGeometry(14,18,90,8),new THREE.MeshLambertMaterial({color:0xeeeeee}));tw.position.set(480,45,-1700);scene.add(tw);
+  const tc=new THREE.Mesh(new THREE.CylinderGeometry(24,20,20,8),new THREE.MeshLambertMaterial({color:0x2b6aa8}));tc.position.set(480,98,-1700);scene.add(tc);
+  // PAPI
+  for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(9,10,8),new THREE.MeshBasicMaterial({color:0xffffff}));m.position.set(-75-i*28,6,-1000);scene.add(m);papiMeshes.push(m);}
+  // trees
+  const N=2400, trees=new THREE.InstancedMesh(new THREE.ConeGeometry(16,50,6),new THREE.MeshLambertMaterial({color:0x2f6b33}),N);
+  const m4=new THREE.Matrix4(); let c=0;
+  while(c<N){const x=rnd(-60000,60000),z=rnd(-60000,60000); if(Math.abs(x)<700&&z>-4500&&z<36000) continue; const s=rnd(.7,1.6); m4.makeScale(s,s,s); m4.setPosition(x,25*s,z); trees.setMatrixAt(c++,m4);}
+  scene.add(trees);
+  // towns
+  const BN=900, bld=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0xffffff}),BN);
+  const towns=[[9000,-24000],[-14000,-9000],[16000,12000],[-9000,22000],[3000,-42000],[-26000,-30000]]; const bc=new THREE.Color();
+  for(let i=0;i<BN;i++){const t=towns[i%towns.length];const w=rnd(40,120),h=rnd(25,i%9===0?300:90),d=rnd(40,120);m4.makeScale(w,h,d);m4.setPosition(t[0]+rnd(-2000,2000),h/2,t[1]+rnd(-2000,2000));bld.setMatrixAt(i,m4);bc.setHSL(rnd(0,.12),rnd(.1,.35),rnd(.55,.85));bld.setColorAt(i,bc);}
+  scene.add(bld);
+  // lakes
+  for(const [x,z,rad] of [[12000,-15000,4000],[-20000,8000,3000],[6000,30000,2200]]){const l=new THREE.Mesh(new THREE.CircleGeometry(rad,48),new THREE.MeshLambertMaterial({color:0x3f8fd1}));l.rotation.x=-Math.PI/2;l.position.set(x,1,z);scene.add(l);}
+  // clouds
+  const cm=new THREE.MeshLambertMaterial({color:0xffffff,emissive:0xb8c4d0,transparent:true,opacity:.92});const sg=new THREE.SphereGeometry(1,12,10);
+  for(let i=0;i<55;i++){const g=new THREE.Group();const cx=rnd(-50000,50000),cz=rnd(-50000,50000),cy=rnd(5200,7500);for(let j=0;j<6;j++){const s=new THREE.Mesh(sg,cm);const sc=rnd(350,900);s.scale.set(sc*1.4,sc*.7,sc);s.position.set(rnd(-900,900),rnd(-120,120),rnd(-600,600));g.add(s);}g.position.set(cx,cy,cz);scene.add(g);}
+  worldBuilt=true; resize();
+}
+function resize(){ if(!renderer) return; const w=$('#viewwrap').clientWidth,h=$('#viewwrap').clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+window.addEventListener('resize', resize);
+
+/* ---------- SOUND ---------- */
+let actx=null, osc, osc2, gain, muted=false, hornOsc, hornGain;
+function initAudio(){ if(actx) return; try{ actx=new (window.AudioContext||window.webkitAudioContext)();
+  gain=actx.createGain(); gain.gain.value=0; const lp=actx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=600;
+  osc=actx.createOscillator(); osc.type='sawtooth'; osc2=actx.createOscillator(); osc2.type='square';
+  osc.connect(lp); osc2.connect(lp); lp.connect(gain); gain.connect(actx.destination); osc.start(); osc2.start();
+  hornGain=actx.createGain(); hornGain.gain.value=0; hornOsc=actx.createOscillator(); hornOsc.frequency.value=880; hornOsc.connect(hornGain); hornGain.connect(actx.destination); hornOsc.start();
+ }catch(e){actx=null;} }
+let engineOnSound=false;
+function engineSound(on){ engineOnSound=on; if(!actx) return; if(!on){gain.gain.setTargetAtTime(0,actx.currentTime,.1); hornGain.gain.setTargetAtTime(0,actx.currentTime,.05);} }
+function updateSound(){ if(!actx) return; const t=actx.currentTime;
+  if(engineOnSound&&!muted&&!paused){ const f=38+S.thr*0.9; osc.frequency.setTargetAtTime(f,t,.1); osc2.frequency.setTargetAtTime(f*0.5,t,.1); gain.gain.setTargetAtTime(0.05+S.thr*0.0007,t,.15);} else gain.gain.setTargetAtTime(0,t,.1);
+  hornGain.gain.setTargetAtTime((S.stallWarn&&!muted&&!paused)?0.04:0,t,.03); }
+$('#bMute').onclick=()=>{muted=!muted;$('#bMute').textContent='Sound: '+(muted?'Off':'On');};
+
+/* ---------- SIM STATE ---------- */
+let S={}, MOD='start', running=false, paused=false, raf=0, last=0;
+const IN={up:0,down:0,left:0,right:0,brake:0,thrUp:0,thrDn:0};
+function freshState(){ return {x:0,z:0,alt:0,spd:0,hdg:0,pitch:0,bank:0,vs:0,thr:0,flaps:0,engine:false,ground:true,
+  stallWarn:false,t:0,task:0,hold:0,done:false,stats:{stalls:0,maxBank:0,overspeed:0,inTol:0,tolT:0,papiOn:0,papiT:0,lowAlt:99999},
+  tips:{last:0,msg:''}, gustT:0, shake:0, targetHdg:null, preflight:false}; }
+
+const MODULES = {
+ start:{
+  init(s){ s.z=-60; s.hdg=0; s.preflight=true; s.targetHdg=0; },
+  update(s,dt){
+    if(s.task===1 && s.thr>=95) s.task=2;
+    if(s.task<=2 && !s.ground){ s.task=3; s.stats.rotateSpd=s.stats.rotateSpd||Math.round(s.spd); }
+    if(s.ground && s.pitch>2 && !s.stats.rotateSpd) s.stats.rotateSpd=Math.round(s.spd);
+    if(s.ground && s.z<-3000) return endRun('fail','You ran out of runway before lifting off. Push full throttle sooner and raise the nose at 55 knots.');
+    if(s.task===3){ s.stats.climbT=(s.stats.climbT||0)+dt; if(s.alt>=1000){ s.task=4; return endRun('success','You\'re airborne and climbing out at 1,000 feet. Nice takeoff!'); } }
+  },
+  coach(s){
+    if(s.ground){ if(s.thr<95) return 'Push the throttle all the way up: <b>full power</b> for takeoff. Slide it or press W.';
+      if(s.spd<45) return 'Building speed... watch the airspeed. Keep it straight down the centerline.';
+      if(s.spd<55) return 'Almost there. At <b>55 knots</b>, ease the nose up.';
+      return '<b>Rotate now!</b> Gently raise the nose (Nose Up).'; }
+    if(s.stallWarn) return '<b>Lower the nose!</b> You\'re too slow. Speed keeps the wings flying.';
+    if(s.pitch>14) return 'That\'s steep. Lower the nose a little or you\'ll lose speed.';
+    if(Math.abs(s.bank)>12) return 'Level the wings. Climb straight ahead for now.';
+    if(s.vs<200) return 'Raise the nose a bit to keep climbing.';
+    return 'Beautiful climb! Wings level, keep heading for <b>1,000 feet</b>.';
+  }},
+ journey:{
+  init(s){ s.z=-20000; s.x=-6000; s.alt=3000; s.spd=95; s.hdg=90; s.thr=60; s.engine=true; s.ground=false; s.targetHdg=90; s.targetAlt=3000; },
+  update(s,dt){
+    const hd=angDiff(s.hdg,s.targetHdg), ad=s.alt-s.targetAlt;
+    const inTol=Math.abs(ad)<150 && Math.abs(hd)<10;
+    s.stats.tolT+=dt; if(inTol) s.stats.inTol+=dt;
+    s.stats.lowAlt=Math.min(s.stats.lowAlt,s.alt);
+    if(s.alt<800) return endRun('fail','Too low! Mr. Paul took the controls. Keep an eye on the altimeter.');
+    switch(s.task){
+      case 0: if(inTol){ s.hold+=dt; if(s.hold>=15){ next(s,{hdg:180}); } } break;
+      case 1: if(Math.abs(hd)<8 && Math.abs(s.bank)<10) next(s,{alt:4000}); break;
+      case 2: if(Math.abs(ad)<150 && Math.abs(s.vs)<400) { next(s,{}); s.bank+= (Math.random()<.5?-1:1)*24; s.alt-=140; s.pitch-=4; s.shake=1.6; flashWarn('GUST!',1600); } break;
+      case 3: if(inTol){ s.hold+=dt; if(s.hold>=15) next(s,{alt:3000}); } break;
+      case 4: if(Math.abs(ad)<150 && Math.abs(s.vs)<400) next(s,{hdg:360}); break;
+      case 5: if(Math.abs(angDiff(s.hdg,360))<8 && Math.abs(s.bank)<10){ s.task=6; return endRun('success','Course held, turns made and the gust handled. Heading home!'); } break;
+    }
+    function next(s,o){ s.task++; s.hold=0; if(o.hdg!=null) s.targetHdg=o.hdg; if(o.alt!=null) s.targetAlt=o.alt; s.stats['task'+s.task]=Math.round(s.t); }
+  },
+  coach(s){
+    if(s.stallWarn) return '<b>Lower the nose and add power!</b> Too slow.';
+    const hd=angDiff(s.hdg,s.targetHdg), ad=s.alt-s.targetAlt;
+    if(s.task===1){ if(hd>0) return 'Bank <b>right</b> about 20° and let the plane come around to <b>180</b>. Roll out a little early.'; }
+    if(s.task===5){ if(Math.abs(hd)>8) return 'Bank <b>left</b> and turn to <b>360</b>, north, back toward the airport.'; }
+    if(s.task===2 && ad<-150) return 'Climb! Nose up about 8° and add throttle. Target <b>4,000 ft</b>.';
+    if(s.task===4 && ad>150) return 'Ease the nose down and pull a little power back. Target <b>3,000 ft</b>.';
+    if(Math.abs(s.bank)>30) return 'That\'s a steep bank. Ease back toward 20°.';
+    if(ad>150) return `You're ${Math.round(ad)} feet high. Ease the nose down a touch.`;
+    if(ad<-150) return `You're ${Math.round(-ad)} feet low. Raise the nose a touch.`;
+    if((s.task===0||s.task===3) && Math.abs(hd)>=10) return `Turn back toward <b>${pad3(s.targetHdg)}</b> with a gentle bank.`;
+    if(s.task===0||s.task===3) return `Right on it. Hold steady... ${Math.max(0,15-Math.floor(s.hold))} seconds.`;
+    return 'Smooth flying. Small corrections, then wait for the plane to respond.';
+  }},
+ finish:{
+  init(s){ s.z=30000; s.x=140; s.alt=1600; s.spd=95; s.hdg=0; s.thr=40; s.pitch=-3; s.engine=true; s.ground=false; s.targetHdg=0; },
+  update(s,dt){
+    const g=glide(s);
+    if(!s.ground){
+      if(s.task===0 && Math.abs(s.x)<30 && Math.abs(angDiff(s.hdg,0))<6) s.task=1;
+      if(s.task===1 && s.spd<100 && s.flaps>=1) s.task=2;
+      if(s.z<18000 && s.z>0){ s.stats.papiT+=dt; if(g.state===2) s.stats.papiOn+=dt; }
+      if(s.task===2 && g.distNm<3.2 && s.stats.papiOn>4) s.task=3;
+      if(s.task===3 && s.flaps>=3) s.task=4;
+      if(s.alt<-1){ /* handled at touchdown */ }
+      if(s.z<-3200 && s.alt>200) return endRun('fail','You flew over the whole runway too high. That\'s a go-around: add power, climb, and try again.');
+    } else {
+      if(s.task<5) s.task=5;
+      if(s.z<-3000 && s.spd>3) return endRun('fail','You rolled off the end of the runway. Hold the brakes sooner after touchdown.');
+      if(Math.abs(s.x)>75) return endRun('fail','You drifted off the side of the runway. Use the bank buttons to steer on the ground.');
+      if(s.spd<1){ s.task=6; s.stats.stopZ=Math.round(-s.z); return endRun('success','Down and stopped on the runway. Welcome home!'); }
+    }
+  },
+  touchdown(s){
+    const on = Math.abs(s.x)<=70 && s.z<=0 && s.z>=-3000;
+    s.stats.tdVs=Math.round(s.vs); s.stats.tdSpd=Math.round(s.spd); s.stats.tdX=Math.round(Math.abs(s.x)); s.stats.tdZ=Math.round(-s.z);
+    if(!on) return endRun('fail', s.z>0?'You touched down short of the runway. Watch the PAPI lights: all red means too low.':'You touched down off the runway. Line up with the centerline earlier.');
+    if(s.vs<-900||Math.abs(s.bank)>15) return endRun('fail','That landing was too hard. Flare just above the runway to soften it.');
+  },
+  coach(s){
+    const g=glide(s);
+    if(s.ground) return s.spd>2?'<b>Brakes!</b> Hold B or the Brakes button and keep it on the centerline.':'Stopped. Nice work.';
+    if(s.stallWarn) return '<b>Too slow! Lower the nose and add power.</b>';
+    if(s.alt<40) return '<b>Flare!</b> Raise the nose just a little and pull the throttle to idle.';
+    if(s.task===0) return `Line up with the runway: you're ${Math.abs(Math.round(s.x))} ft ${s.x>0?'right':'left'} of center. Bank gently ${s.x>0?'left':'right'}, then level the wings.`;
+    if(s.task===1) return s.spd>=100?'Pull the throttle back to slow below 100 knots.':'Now lower the flaps one notch (Flaps Down).';
+    if(g.state>=3) return 'PAPI shows white: <b>you\'re high</b>. Lower the nose and reduce power.';
+    if(g.state<=1) return 'PAPI shows red: <b>you\'re low</b>. Add a little power and raise the nose.';
+    if(s.task===3 && g.distNm<2) return 'Inside 2 miles: <b>full flaps</b> now.';
+    if(s.spd>85) return 'A bit fast. Ease the power back. Aim for 65 to 75 knots.';
+    return 'Two white, two red: right on the glide path. Steady...';
+  }}
+};
+function glide(s){ const d=s.z+1000; const distNm=Math.max(0,s.z)/6076; const ang=Math.atan2(Math.max(s.alt,0),Math.max(d,1))/D2R;
+  let state= ang>3.5?4: ang>3.2?3: ang>2.8?2: ang>2.5?1:0; if(d<0) state=2; return {ang,state,distNm}; }
+function angDiff(a,b){ return ((b-a+540)%360)-180; }
+function pad3(h){ h=Math.round((h%360+360)%360); if(h===0) h=360; return String(h).padStart(3,'0'); }
+
+/* ---------- RUN CONTROL ---------- */
+function startModule(k){
+  MOD=k; initAudio(); if(actx&&actx.state==='suspended') actx.resume();
+  show('sim'); if(!worldBuilt) buildWorld(); else resize();
+  S=freshState(); MODULES[k].init(S);
+  $('#simTitle').textContent='Airplane: '+MODS[k].title; $('#mTitle').textContent=MODS[k].title+': '+MODS[k].sub;
+  $('#papi').style.display = k==='finish'?'block':'none';
+  $('#thr').value=S.thr; paused=false; $('#pausedov').style.display='none'; $('#bPause').textContent='Pause';
+  if(k==='start') openPreflight(); else { $('#preflight').classList.remove('show'); engineSound(true); }
+  setCoach(k==='start'?'Let\'s get this airplane ready. Work through the checklist.':k==='journey'?'You have the controls at 3,000 feet, heading east. Hold it steady.':'Five miles out, runway straight ahead. Let\'s bring her home.');
+  running=true; last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop);
+  setTimeout(resize,50);
+}
+function stopLoop(){ running=false; cancelAnimationFrame(raf); engineSound(false); }
+function togglePause(){ if(!running) return; paused=!paused; $('#pausedov').style.display=paused?'flex':'none'; $('#bPause').textContent=paused?'Resume':'Pause'; }
+$('#bPause').onclick=togglePause;
+$('#bRestart').onclick=()=>startModule(MOD);
+$('#bStop').onclick=()=>{ if(running) endRun('stopped','You stopped the flight early. Here\'s how it was going.'); };
+$('#bClose').onclick=()=>{ stopLoop(); show('vehicle'); };
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&running&&!paused) togglePause(); });
+
+/* ---------- PREFLIGHT ---------- */
+const CHECKS=[['Walk-around','Look for dents, leaks or anything loose on the outside.'],['Fuel','Tanks full, and a fuel sample checked for water.'],['Oil','Level checked. The engine needs it to stay cool and lubricated.'],['Flight controls','Move freely. Ailerons, elevator and rudder all respond.'],['Seat belts','Fastened, and passengers briefed.'],['Mixture: RICH','More fuel in the fuel-air mix for starting and takeoff.'],['Master switch: ON','Powers the electrical system and instruments.'],['Ignition: START','Turns the starter motor. The engine fires up!']];
+function openPreflight(){
+  $('#checks').innerHTML=CHECKS.map((c,i)=>`<button class="chk" data-i="${i}" ${i>0?'disabled':''}><b>${i+1}. ${c[0]}</b><small>${c[1]}</small></button>`).join('');
+  $('#preflight').classList.add('show');
+  document.querySelectorAll('.chk').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; b.classList.add('done'); b.disabled=true; const n=document.querySelector(`.chk[data-i="${i+1}"]`); if(n) n.disabled=false;
+    setCoach(CHECKS[i][1]);
+    if(i===CHECKS.length-1){ S.engine=true; engineSound(true); S.preflight=false; S.task=1; S.stats.preflight=true; setTimeout(()=>{$('#preflight').classList.remove('show'); setCoach('Engine running! You\'re lined up on <b>Runway 36</b>. Push the throttle to full power.');},900); } });
+}
+
+/* ---------- INPUT ---------- */
+function setCtl(k,v){ IN[k]=v; }
+document.querySelectorAll('[data-ctl]').forEach(b=>{ const k=b.dataset.ctl;
+  const on=e=>{e.preventDefault();setCtl(k,1);b.classList.add('on');}, off=()=>{setCtl(k,0);b.classList.remove('on');};
+  b.addEventListener('pointerdown',on); ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,off)); });
+$('#thr').addEventListener('input',e=>{ S.thr=+e.target.value; });
+$('#flUp').onclick=()=>{ S.flaps=Math.max(0,S.flaps-1); };
+$('#flDn').onclick=()=>{ S.flaps=Math.min(3,S.flaps+1); };
+const KEYMAP={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',b:'brake',B:'brake',w:'thrUp',W:'thrUp',s:'thrDn',S:'thrDn'};
+window.addEventListener('keydown',e=>{ if(!$('#s-sim').classList.contains('active')||e.target.tagName==='TEXTAREA') return;
+  if(KEYMAP[e.key]){ setCtl(KEYMAP[e.key],1); e.preventDefault(); }
+  if(e.key==='f'||e.key==='F') S.flaps=Math.min(3,S.flaps+1); if(e.key==='v'||e.key==='V') S.flaps=Math.max(0,S.flaps-1);
+  if(e.key==='p'||e.key==='P') togglePause(); });
+window.addEventListener('keyup',e=>{ if(KEYMAP[e.key]) setCtl(KEYMAP[e.key],0); });
+
+/* ---------- PHYSICS ---------- */
+function physics(s,dt){
+  const inv=$('#invert').checked?-1:1;
+  const pIn=(IN.up-IN.down)*inv, bIn=IN.right-IN.left;
+  if(IN.thrUp||IN.thrDn){ s.thr=Math.max(0,Math.min(100,s.thr+(IN.thrUp-IN.thrDn)*40*dt)); $('#thr').value=s.thr; }
+  const flapDeg=s.flaps*10, stall=48-flapDeg*0.27, power=s.engine?s.thr:0;
+  if(s.ground){
+    if(s.spd>40) s.pitch=Math.max(0,Math.min(12,s.pitch+pIn*8*dt)); else s.pitch=Math.max(0,s.pitch-10*dt);
+    if(MOD==='finish') s.pitch=Math.max(0,s.pitch-4*dt);
+    s.bank=0; s.hdg=(s.hdg+bIn*10*dt*Math.min(1,s.spd/20)+360)%360;
+    let acc=Math.min((power*0.95-s.spd)*0.12,4.5); if(power*0.95<s.spd) acc=-1.5-(s.spd-power*0.95)*0.02;
+    if(IN.brake) acc-=7;
+    s.spd=Math.max(0,s.spd+acc*dt); s.vs=0; s.alt=0;
+    if(MOD==='start' && s.spd>=52 && s.pitch>=5){ s.ground=false; }
+  } else {
+    s.pitch=Math.max(-15,Math.min(20,s.pitch+pIn*8*dt));
+    if(bIn) s.bank=Math.max(-45,Math.min(45,s.bank+bIn*22*dt)); else s.bank-=Math.sign(s.bank)*Math.min(Math.abs(s.bank),5*dt);
+    const tgt=(s.engine?38+power*0.95:30)-s.pitch*4-flapDeg*0.5;
+    s.spd+= (tgt-s.spd)*0.18*dt;
+    let vs=s.pitch*s.spd*1.1+(power-55)*5-Math.abs(s.bank)*3;
+    s.stallWarn = s.spd<stall+5;
+    if(s.spd<stall){ vs-=(stall-s.spd)*120; s.pitch-=5*dt; }
+    s.vs+= (vs-s.vs)*Math.min(1,2.5*dt);
+    s.alt+=s.vs/60*dt;
+    s.hdg=(s.hdg+s.bank*s.spd/600*dt+360)%360;
+    if(s.alt<=0){ s.alt=0;
+      if(MOD==='finish'){ s.ground=true; MODULES.finish.touchdown(s); s.vs=0; }
+      else if(MOD==='start' && s.spd>40 && s.vs>-600 && Math.abs(s.z)<3000){ s.ground=true; s.vs=0; }
+      else return endRun('fail','The airplane hit the ground. Mr. Paul took the controls. Watch your speed and altitude.');
+    }
+  }
+  if(s.ground) s.stallWarn=false;
+  if(s.stallWarn && !s.wasStall) s.stats.stalls++; s.wasStall=s.stallWarn;
+  if(s.spd>160 && !s.wasOver) s.stats.overspeed++; s.wasOver=s.spd>160;
+  s.stats.maxBank=Math.max(s.stats.maxBank,Math.abs(s.bank));
+  const v=s.spd*1.688; s.x+=Math.sin(s.hdg*D2R)*v*dt; s.z-=Math.cos(s.hdg*D2R)*v*dt;
+}
+
+/* ---------- LOOP ---------- */
+function loop(now){
+  if(!running) return;
+  const dt=Math.min(0.05,(now-last)/1000); last=now;
+  if(!paused && !S.preflight){ S.t+=dt; physics(S,dt); if(running) MODULES[MOD].update(S,dt);
+    if(running && now-S.tips.last>3500){ const m=MODULES[MOD].coach(S); if(m&&m!==S.tips.msg) setCoach(m); S.tips.last=now; } }
+  if(!running) return;
+  render(dt); drawGauges(); updateHUD(); updateSound();
+  raf=requestAnimationFrame(loop);
+}
+function render(dt){
+  let sx=0,sy=0; if(S.shake>0&&!paused){ S.shake-=dt; sx=rnd(-1,1)*1.5; sy=rnd(-1,1)*1.5; }
+  camera.position.set(S.x, S.alt+7, S.z);
+  camera.rotation.set((S.pitch+sy)*D2R, -S.hdg*D2R, (-S.bank+sx)*D2R);
+  if(MOD==='finish'){ const g=glide(S); papiMeshes.forEach((m,i)=>m.material.color.set(i < (4-g.state) ? 0xff3030 : 0xffffff)); }
+  else papiMeshes.forEach((m,i)=>m.material.color.set(i<2?0xff3030:0xffffff));
+  renderer.render(scene,camera);
+  const rm=$('#rwymark');
+  if(MOD==='finish' && !S.ground && S.z>600){ const v=new THREE.Vector3(0,0,-200).project(camera); const w=$('#viewwrap'); if(v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1){ rm.style.display='block'; rm.style.left=((v.x+1)/2*w.clientWidth)+'px'; rm.style.top=((1-v.y)/2*w.clientHeight)+'px'; } else rm.style.display='none'; } else rm.style.display='none';
+}
+function setCoach(m){ $('#coach').innerHTML=m; S.tips&&(S.tips.msg=m); }
+let warnTimer=0; function flashWarn(t,ms){ const w=$('#warn'); w.textContent=t; w.style.display='block'; clearTimeout(warnTimer); warnTimer=setTimeout(()=>w.style.display='none',ms); }
+function updateHUD(){
+  $('#prop').classList.toggle('on',S.engine);
+  $('#rSpd').textContent=Math.round(S.spd); $('#rAlt').textContent=Math.round(S.alt); $('#rHdg').textContent=pad3(S.hdg);
+  $('#rVs').textContent=Math.round(S.vs/10)*10; $('#rThr').textContent=Math.round(S.thr); $('#rFlp').textContent=S.flaps*10;
+  if(S.stallWarn){ const w=$('#warn'); w.textContent='STALL WARNING'; w.style.display='block'; } else if($('#warn').textContent==='STALL WARNING') $('#warn').style.display='none';
+  const tasks=MODS[MOD].tasks;
+  $('#mList').innerHTML=tasks.map((t,i)=>`<li class="${i<S.task?'done':i===S.task?'cur':''}">${t}</li>`).join('');
+  let p=S.task/tasks.length; if((MOD==='journey')&&(S.task===0||S.task===3)) p+=Math.min(1,S.hold/15)/tasks.length;
+  $('#mBar').style.width=Math.min(100,p*100)+'%';
+  if(MOD==='finish'){ const g=glide(S); const sp=$('#papiL').children; for(let i=0;i<4;i++) sp[i].className = i<(4-g.state)?'r':'';
+    $('#papiTxt').textContent=['Way too low','Slightly low','On path','Slightly high','Way too high'][g.state];
+    $('#distTxt').textContent = S.z>0 ? (S.z/6076).toFixed(1)+' miles to runway' : 'Over the runway'; }
+}
+
+/* ---------- GAUGES ---------- */
+function dialBase(ctx){ ctx.clearRect(0,0,220,220); ctx.save(); ctx.translate(110,110);
+  ctx.fillStyle='#0b0f14'; ctx.beginPath(); ctx.arc(0,0,106,0,7); ctx.fill(); ctx.strokeStyle='#59636f'; ctx.lineWidth=5; ctx.stroke(); }
+function needle(ctx,deg,len,w,col){ ctx.save(); ctx.rotate(deg*D2R); ctx.fillStyle=col||'#fff'; ctx.beginPath(); ctx.moveTo(-w,10); ctx.lineTo(0,-len); ctx.lineTo(w,10); ctx.fill(); ctx.restore(); }
+function ticks(ctx,from,to,n,r1,r2,lw){ ctx.strokeStyle='#fff'; ctx.lineWidth=lw||2; for(let i=0;i<=n;i++){ const a=(from+(to-from)*i/n-90)*D2R; ctx.beginPath(); ctx.moveTo(Math.cos(a)*r1,Math.sin(a)*r1); ctx.lineTo(Math.cos(a)*r2,Math.sin(a)*r2); ctx.stroke(); } }
+function label(ctx,txt,deg,r,size){ const a=(deg-90)*D2R; ctx.fillStyle='#fff'; ctx.font=`bold ${size||16}px Arial`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(txt,Math.cos(a)*r,Math.sin(a)*r); }
+function arc(ctx,d1,d2,r,col,w){ ctx.strokeStyle=col; ctx.lineWidth=w; ctx.beginPath(); ctx.arc(0,0,r,(d1-90)*D2R,(d2-90)*D2R); ctx.stroke(); }
+const asiA=v=>-150+Math.min(170,Math.max(0,v))/170*300;
+function drawGauges(){
+  let c=$('#g-asi').getContext('2d'); dialBase(c);
+  arc(c,asiA(40),asiA(85),92,'#fff',7); arc(c,asiA(48),asiA(128),84,'#2bd66b',7); arc(c,asiA(128),asiA(160),84,'#ffd23f',7);
+  c.save(); c.rotate(asiA(160)*D2R); c.fillStyle='#ff3030'; c.fillRect(-2,-98,4,20); c.restore();
+  ticks(c,asiA(0),asiA(160),16,70,78); for(let v=0;v<=160;v+=40) label(c,v,asiA(v),56,15);
+  c.fillStyle='#8fa0b3'; c.font='bold 11px Arial'; c.fillText('KNOTS',30,26);
+  needle(c,asiA(S.spd),80,4); c.restore();
+  // attitude
+  c=$('#g-ai').getContext('2d'); c.clearRect(0,0,220,220); c.save(); c.translate(110,110);
+  c.beginPath(); c.arc(0,0,104,0,7); c.clip(); c.save(); c.rotate(-S.bank*D2R); c.translate(0,S.pitch*3.2);
+  c.fillStyle='#2f86d8'; c.fillRect(-300,-600,600,600); c.fillStyle='#8a5a2b'; c.fillRect(-300,0,600,600);
+  c.strokeStyle='#fff'; c.lineWidth=2; c.beginPath(); c.moveTo(-300,0); c.lineTo(300,0); c.stroke();
+  for(let p=-20;p<=20;p+=5){ if(!p) continue; const y=-p*3.2, w=p%10?14:28; c.beginPath(); c.moveTo(-w,y); c.lineTo(w,y); c.stroke(); }
+  c.restore(); c.strokeStyle='#ffb627'; c.lineWidth=5; c.beginPath(); c.moveTo(-60,0); c.lineTo(-20,0); c.lineTo(-10,10); c.moveTo(60,0); c.lineTo(20,0); c.lineTo(10,10); c.stroke();
+  c.fillStyle='#ffb627'; c.beginPath(); c.arc(0,0,4,0,7); c.fill();
+  c.save(); c.rotate(-S.bank*D2R); c.fillStyle='#fff'; c.beginPath(); c.moveTo(0,-98); c.lineTo(-7,-86); c.lineTo(7,-86); c.fill(); c.restore();
+  c.strokeStyle='#fff'; c.lineWidth=2; for(const a of [-60,-30,-20,-10,10,20,30,60]){ c.save(); c.rotate(a*D2R); c.beginPath(); c.moveTo(0,-104); c.lineTo(0,a%30?-96:-90); c.stroke(); c.restore(); }
+  c.restore(); c.save(); c.translate(110,110); c.strokeStyle='#59636f'; c.lineWidth=5; c.beginPath(); c.arc(0,0,106,0,7); c.stroke(); c.restore();
+  // altimeter
+  c=$('#g-alt').getContext('2d'); dialBase(c); ticks(c,0,360,50,88,96,1.5); ticks(c,0,324,9,82,96,3);
+  for(let i=0;i<10;i++) label(c,i,i*36,68,18);
+  c.fillStyle='#000'; c.fillRect(-34,26,68,22); c.fillStyle='#7dff9a'; c.font='bold 15px monospace'; c.fillText(String(Math.round(S.alt)).padStart(5,'0'),0,38);
+  needle(c,(S.alt%10000)/10000*360,52,7,'#ddd'); needle(c,(S.alt%1000)/1000*360,88,4); c.restore();
+  // turn coordinator
+  c=$('#g-tc').getContext('2d'); dialBase(c);
+  const rate=S.ground?0:S.bank*S.spd/600, tilt=Math.max(-40,Math.min(40,rate/3*20));
+  c.strokeStyle='#fff'; c.lineWidth=3;
+  for(const a of [0,20]){ c.save(); c.rotate(-a*D2R); c.beginPath(); c.moveTo(-98,0); c.lineTo(-80,0); c.stroke(); c.restore(); c.save(); c.rotate(a*D2R); c.beginPath(); c.moveTo(98,0); c.lineTo(80,0); c.stroke(); c.restore(); }
+  label(c,'L',-118,74,16); label(c,'R',118,74,16);
+  c.save(); c.rotate(tilt*D2R); c.fillStyle='#fff'; c.fillRect(-70,-3,140,6); c.beginPath(); c.arc(0,0,9,0,7); c.fill(); c.fillRect(-2,-22,4,16); c.restore();
+  c.fillStyle='#222'; c.fillRect(-46,46,92,18); c.fillStyle='#000'; c.beginPath(); c.arc(0,55,7,0,7); c.fill(); c.fillStyle='#fff'; c.beginPath(); c.arc(0,55,6,0,7); c.fill();
+  c.fillStyle='#8fa0b3'; c.font='bold 10px Arial'; c.fillText('2 MIN',0,82); c.restore();
+  // heading
+  c=$('#g-hi').getContext('2d'); dialBase(c); c.save(); c.rotate(-S.hdg*D2R);
+  ticks(c,0,355,71,90,98,1.5); ticks(c,0,330,11,84,98,3);
+  const lb={0:'N',30:'3',60:'6',90:'E',120:'12',150:'15',180:'S',210:'21',240:'24',270:'W',300:'30',330:'33'};
+  for(const d in lb) label(c,lb[d],+d,70,'NESW'.includes(lb[d])?19:15);
+  if(S.targetHdg!=null){ c.save(); c.rotate(S.targetHdg*D2R); c.fillStyle='#ff8c1a'; c.fillRect(-8,-104,16,10); c.restore(); }
+  c.restore(); c.fillStyle='#ffb627'; c.beginPath(); c.moveTo(0,-100); c.lineTo(-6,-88); c.lineTo(6,-88); c.fill();
+  c.fillStyle='#ffb627'; c.fillRect(-3,-30,6,50); c.fillRect(-28,-8,56,6); c.fillRect(-12,16,24,5); c.restore();
+  // vsi
+  c=$('#g-vsi').getContext('2d'); dialBase(c); const va=v=>-90+Math.max(-2000,Math.min(2000,v))/2000*170;
+  for(let v=-2000;v<=2000;v+=500){ c.save(); c.rotate(va(v)*D2R); c.strokeStyle='#fff'; c.lineWidth=v%1000?2:3; c.beginPath(); c.moveTo(0,-96); c.lineTo(0,-82); c.stroke(); c.restore(); if(v%1000===0) label(c,Math.abs(v/100),va(v),64,15); }
+  c.fillStyle='#8fa0b3'; c.font='bold 10px Arial'; c.fillText('UP',30,-30); c.fillText('DOWN',30,30); c.fillText('x100 FT/MIN',0,48);
+  needle(c,va(S.vs),82,4); c.restore();
+}
+
+/* ---------- END + RESULTS ---------- */
+let lastReport='', lastPayload=null, chatHistory=[];
+function endRun(outcome,msg){
+  if(!running) return; running=false; cancelAnimationFrame(raf); engineSound(false);
+  const st=S.stats, tiles=[]; let score=0;
+  if(MOD==='start'){
+    const rot=st.rotateSpd||0;
+    score = outcome==='success'?60:15; if(rot>=50&&rot<=62) score+=15; score+=Math.max(0,15-st.stalls*8); if(st.maxBank<15) score+=10;
+    tiles.push(['Preflight',st.preflight?'Done':'Not done'],['Rotation speed',rot?rot+' kt':'n/a'],['Time to 1,000 ft',st.climbT?Math.round(st.climbT)+' s':'n/a'],['Stall warnings',st.stalls],['Max bank',Math.round(st.maxBank)+'°'],['Flight time',Math.round(S.t)+' s']);
+  } else if(MOD==='journey'){
+    const pct=st.tolT?Math.round(st.inTol/st.tolT*100):0;
+    score=(outcome==='success'?40:10)+Math.round(pct*0.4)+Math.max(0,20-st.stalls*7-st.overspeed*5);
+    tiles.push(['Tasks done',S.task+' of 6'],['On target',pct+'% of the time'],['Stall warnings',st.stalls],['Lowest altitude',Math.round(st.lowAlt)+' ft'],['Max bank',Math.round(st.maxBank)+'°'],['Flight time',Math.round(S.t)+' s']);
+  } else {
+    const pp=st.papiT?Math.round(st.papiOn/st.papiT*100):0;
+    score=(outcome==='success'?45:10)+Math.round(pp*0.2);
+    if(st.tdVs!=null){ score+= st.tdVs>-300?20: st.tdVs>-500?14: st.tdVs>-700?7:0; score+= (st.tdX||0)<15?10:(st.tdX||0)<30?5:0; score+=st.tdSpd<=75&&st.tdSpd>=50?5:0; }
+    tiles.push(['On glide path',pp+'% of approach'],['Touchdown sink',st.tdVs!=null?Math.abs(st.tdVs)+' fpm':'n/a'],['Touchdown speed',st.tdSpd!=null?st.tdSpd+' kt':'n/a'],['Off centerline',st.tdX!=null?st.tdX+' ft':'n/a'],['Touchdown point',st.tdZ!=null?st.tdZ+' ft past threshold':'n/a'],['Stopped at',st.stopZ!=null?st.stopZ+' ft down runway':'n/a']);
+  }
+  if(outcome==='stopped') score=Math.min(score,50);
+  score=Math.max(0,Math.min(100,score)); const stars=score>=85?3:score>=60?2:score>=30?1:0;
+  $('#resTitle').textContent = (outcome==='success'?'Nice flying! ':outcome==='fail'?'Not quite this time. ':'Flight stopped. ')+MODS[MOD].title+' complete';
+  $('#resStars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars)+`  ${score}/100`;
+  $('#resMsg').textContent=msg;
+  $('#resStats').innerHTML=tiles.map(t=>`<div><b>${t[1]}</b><small>${t[0]}</small></div>`).join('');
+  const ni=ORDER.indexOf(MOD); $('#resNext').style.display = ni<2?'':'none'; if(ni<2) $('#resNext').textContent='Next: '+MODS[ORDER[ni+1]].title;
+  $('#askrOut').innerHTML=''; $('#askr').value=''; chatHistory=[];
+  setTimeout(()=>show('results'),outcome==='success'?900:500);
+  lastPayload={vehicle:'Airplane (small single-engine trainer)',module:MODS[MOD].title,moduleDesc:MODS[MOD].sub,outcome,message:msg,score,stars,tasks:MODS[MOD].tasks.map((t,i)=>({task:t,done:i<S.task})),stats:Object.fromEntries(tiles)};
+  getDebrief();
+}
+$('#resAgain').onclick=()=>startModule(MOD);
+$('#resNext').onclick=()=>{ const ni=ORDER.indexOf(MOD); if(ni<2) startModule(ORDER[ni+1]); };
+$('#resClose').onclick=()=>show('vehicle');
+
+async function callAI(body){
+  const r=await fetch('/api/instructor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({})); if(!r.ok||!j.text) throw new Error(j.error||'No answer'); return j.text;
+}
+async function getDebrief(){
+  $('#report').innerHTML='<p class="loading">Mr. Paul is writing your debrief...</p>';
+  try{ lastReport=await callAI({mode:'debrief',run:lastPayload}); $('#report').innerHTML=md(lastReport); }
+  catch(e){ lastReport=fallbackReport(); $('#report').innerHTML=md(lastReport)+'<p class="loading">(Mr. Paul\'s full debrief couldn\'t load right now. Try again in a minute.)</p>'; }
+}
+function fallbackReport(){ const p=lastPayload; return `### How It Went\n${p.message}\n\n### Your Numbers\n${Object.entries(p.stats).map(([k,v])=>`- **${k}:** ${v}`).join('\n')}\n\n### Try This Next Time\n${MODS[MOD].learn.map(l=>'- '+l.replace(/<\/?b>/g,'**')).join('\n')}`; }
+async function ask(inputSel,outSel,withRun){
+  const q=$(inputSel).value.trim(); if(!q) return;
+  const out=$(outSel); out.insertAdjacentHTML('beforeend',`<div class="q">${esc(q)}</div><p class="loading">Mr. Paul is thinking...</p>`); $(inputSel).value='';
+  try{ const a=await callAI({mode:'question',question:q,history:chatHistory.slice(-6),run:withRun?lastPayload:null,report:withRun?lastReport.slice(0,4000):null});
+    chatHistory.push({q,a}); out.querySelector('.loading:last-of-type').outerHTML=md(a); }
+  catch(e){ out.querySelector('.loading:last-of-type').textContent='Mr. Paul couldn\'t answer right now. Try again in a minute.'; }
+}
+$('#askvBtn').onclick=()=>ask('#askv','#askvOut',false);
+$('#askrBtn').onclick=()=>ask('#askr','#askrOut',true);
+$('#copyRep').onclick=async()=>{ const txt='Here is a debrief from my Transportation Hub flight simulator lesson ('+lastPayload.module+'). Please take another look and add your own tips:\n\n'+lastReport;
+  try{ await navigator.clipboard.writeText(txt); $('#copyRep').textContent='Copied!'; }catch(e){ const t=document.createElement('textarea'); t.value=txt; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); $('#copyRep').textContent='Copied!'; }
+  setTimeout(()=>$('#copyRep').textContent='Copy Debrief',2000); };
+function esc(s){ return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function md(t){ const lines=esc(t).split('\n'); let h='',inUl=false;
+  for(let l of lines){ l=l.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+    if(/^\s*[-*] /.test(l)){ if(!inUl){h+='<ul>';inUl=true;} h+='<li>'+l.replace(/^\s*[-*] /,'')+'</li>'; continue; }
+    if(inUl){h+='</ul>';inUl=false;}
+    if(/^#{1,4} /.test(l)) h+='<h4>'+l.replace(/^#{1,4} /,'')+'</h4>'; else if(l.trim()) h+='<p>'+l+'</p>'; }
+  if(inUl) h+='</ul>'; return h; }
+</script>
+</body>
+</html>
