@@ -232,6 +232,12 @@ details.custbox summary{font-weight:800;color:var(--navy);cursor:pointer}
 .jopt b{display:block;font-size:16px} .jopt span{font-size:13px;opacity:.85}
 .jopt.sel{border-color:#ffb627;background:#24507c;box-shadow:0 0 0 2px #ffb627 inset}
 #jsetup{z-index:4}
+
+.simbar .vol{display:inline-flex;align-items:center;gap:6px;color:#c9d6e6;font-size:12px;font-weight:700;margin-left:4px}
+.simbar .vol input{width:90px;accent-color:#ffb627}
+.simbar .fast.on{background:#ffb627;color:#0f2742}
+.simbar .fast.slowed{background:#5b6b7f;color:#fff}
+.simbar .skip{background:#2f9e5b;color:#fff}
 </style>
 </head>
 <body>
@@ -296,10 +302,13 @@ details.custbox summary{font-weight:800;color:var(--navy);cursor:pointer}
       <span class="title" id="simTitle">Start</span>
       <button id="bPause">Pause</button>
       <button id="bRestart">Restart</button>
+      <button id="bFast" class="fast">Fast Forward ⏩</button>
+      <button id="bSkip" class="skip">Skip ▶</button>
       <button id="bStop" class="warn">Stop</button>
       <button id="bClose">Close</button>
       <button data-act="home">Back to Start</button>
       <button id="bMute">Sound: On</button>
+      <label class="vol" title="Volume">Soft <input type="range" id="vol" min="0" max="100" value="50"> Loud</label>
     </div>
     <div class="viewwrap" id="viewwrap">
       <canvas id="view"></canvas>
@@ -649,14 +658,16 @@ function textTex(lines,w,h,bg,fg,font){ const c=document.createElement('canvas')
 function sign(lines,w,h,x,y,z,rotY,bg,fg){ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:textTex(lines,256,Math.round(256*h/w),bg||'#ffffff',fg||'#111111'),side:THREE.DoubleSide})); m.position.set(x,y,z); m.rotation.y=rotY||0; SC.G.add(m); return m; }
 
 /* ---------- SOUND ---------- */
+let VOL=0.5, master=null;
 let actx=null, osc, osc2, gain, lp, muted=false, hornOsc, hornGain, horn2, buzzGain, buzzOsc;
 function initAudio(){ if(actx) return; try{ actx=new (window.AudioContext||window.webkitAudioContext)();
+  master=actx.createGain(); master.gain.value=VOL*2; master.connect(actx.destination);
   gain=actx.createGain(); gain.gain.value=0; lp=actx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=600;
   osc=actx.createOscillator(); osc.type='sawtooth'; osc2=actx.createOscillator(); osc2.type='square';
-  osc.connect(lp); osc2.connect(lp); lp.connect(gain); gain.connect(actx.destination); osc.start(); osc2.start();
+  osc.connect(lp); osc2.connect(lp); lp.connect(gain); gain.connect(master); osc.start(); osc2.start();
   hornGain=actx.createGain(); hornGain.gain.value=0; hornOsc=actx.createOscillator(); hornOsc.type='sawtooth'; horn2=actx.createOscillator(); horn2.type='sawtooth';
-  const hl=actx.createBiquadFilter(); hl.type='lowpass'; hl.frequency.value=1200; hornOsc.connect(hl); horn2.connect(hl); hl.connect(hornGain); hornGain.connect(actx.destination); hornOsc.start(); horn2.start();
-  buzzGain=actx.createGain(); buzzGain.gain.value=0; buzzOsc=actx.createOscillator(); buzzOsc.frequency.value=880; buzzOsc.connect(buzzGain); buzzGain.connect(actx.destination); buzzOsc.start();
+  const hl=actx.createBiquadFilter(); hl.type='lowpass'; hl.frequency.value=1200; hornOsc.connect(hl); horn2.connect(hl); hl.connect(hornGain); hornGain.connect(master); hornOsc.start(); horn2.start();
+  buzzGain=actx.createGain(); buzzGain.gain.value=0; buzzOsc=actx.createOscillator(); buzzOsc.frequency.value=880; buzzOsc.connect(buzzGain); buzzGain.connect(master); buzzOsc.start();
  }catch(e){actx=null;} }
 let engineOnSound=false, hornUntil=0;
 function engineSound(on){ engineOnSound=on; if(!actx) return; if(!on){gain.gain.setTargetAtTime(0,actx.currentTime,.1); buzzGain.gain.setTargetAtTime(0,actx.currentTime,.05); hornGain.gain.setTargetAtTime(0,actx.currentTime,.05);} }
@@ -668,6 +679,7 @@ function updateSound(){ if(!actx) return; const t=actx.currentTime, snd=V().soun
   hornOsc.frequency.value=snd.horn?snd.horn[0]:300; horn2.frequency.value=snd.horn?snd.horn[1]:380;
   hornGain.gain.setTargetAtTime(hornOn?0.07:0,t,.03); }
 $('#bMute').onclick=()=>{muted=!muted;$('#bMute').textContent='Sound: '+(muted?'Off':'On');};
+$('#vol').addEventListener('input',e=>{ VOL=(+e.target.value)/100; if(master) master.gain.setTargetAtTime(VOL*2,actx.currentTime,.05); if(muted&&VOL>0){ muted=false; $('#bMute').textContent='Sound: On'; } });
 
 /* ---------- SIM STATE ---------- */
 let S={}, MOD='start', running=false, paused=false, raf=0, last=0, TASKS=[], WIND={from:0,kt:0};
@@ -791,9 +803,9 @@ function loop(now){
   if(!running) return;
   const dt=Math.min(0.05,(now-last)/1000); last=now;
   const m=mod();
-  if(!paused && !S.preflight){ S.t+=dt;
+  if(!paused && !S.preflight){ const nSteps=(FF&&fastOK())?2:1; for(let k=0;k<nSteps&&running;k++){ S.t+=dt;
     let inp=inputs(); if(S.auto) inp=m.auto(S,dt,inp);
-    V().physics(S,dt,inp); if(running) m.update(S,dt);
+    V().physics(S,dt,inp); if(running) m.update(S,dt); }
     if(running && S.auto && S.task!==S.autoTask){ const chain=m.chain&&m.chain(S.task); if(chain){ S.autoTask=S.task; if(!S.helped.includes(S.task)) S.helped.push(S.task); } else { stopAuto(isGuided()?'Your turn! You have the controls for this next step.':'Your turn! I\'m right here if you need me.'); S.tips.last=now; } }
     if(running && S.newTask){ S.newTask=false; if(!isCheck() && !S.auto && ROUTE.facts && ROUTE.facts.length && MOD==='journey'){ setCoach('<b>Wow...Who Knew?</b> '+esc(ROUTE.facts[S.factI++%ROUTE.facts.length])); S.tips.last=now+4000; } }
     const talk = S.auto || isGuided() || now<S.showUntil || !!(m.talkNow&&m.talkNow(S));
@@ -828,7 +840,7 @@ function updateWatch(){
   $('#mWatch').textContent = isCheck() ? 'Checkride: no help from Mr. Paul' : w.length ? '★ Watch: '+w.map(k=>names[k]).join(' + ') : (S.preflight?'★ Finish the checklist first': HELP==='tryit'?'Need help? Tap Show Instructions':'');
 }
 function updateHUD(){
-  updateWatch();
+  updateWatch(); updateFastSkip();
   const ab=$('#bAuto'); ab.classList.toggle('on',!!S.auto); ab.textContent=S.auto?'Mr. Paul is driving (tap to take over)'.replace('driving',V().autoVerb||'driving'):'Do It For Me';
   if(V().prop){ $('#prop').style.display=''; $('#prop').classList.toggle('on',S.engine); }
   V().readouts.forEach((r,i)=>{ const el=document.getElementById('ro'+i); if(el) el.textContent=r.fn(S); });
@@ -2372,6 +2384,34 @@ function carJourney(){
 VEH.air.mods.journey=airJourney(false); VEH.jet.mods.journey=airJourney(true);
 VEH.boat.mods.journey=waterJourney(false); VEH.ship.mods.journey=waterJourney(true);
 VEH.train.mods.journey=trainJourney(); VEH.car.mods.journey=carJourney();
+
+/* ===================== FAST FORWARD + SKIP ===================== */
+let FF=false;
+const NEXT_NAME={start:'Journey',journey:'Finish'};
+function fastOK(){
+  const s=S; if(!s||isCheck()) return false;
+  if(MOD==='journey') return !(s.J&&s.J.P);
+  const k=VK;
+  if(k==='air'||k==='jet'){ const vr=k==='jet'?140:55;
+    if(MOD==='start') return !((s.ground&&s.spd>vr*0.6)||(!s.ground&&s.alt<(k==='jet'?900:400)));
+    return s.alt>700 && !s.ground; }
+  if(k==='boat'||k==='ship'){ const p=wLocal(s), gate=k==='ship'?-3500:-2200;
+    if(MOD==='start') return s.task>=2 && Math.abs(p.z-gate)>400;
+    return p.z<gate-600; }
+  if(k==='train'){ if(MOD==='start') return true; return s.d<1800||(s.d>2900&&s.d<4000); }
+  if(k==='car'){ if(MOD==='start') return s.task>=3; return s.task===0||s.task===2; }
+  return false;
+}
+function updateFastSkip(){
+  const bf=$('#bFast'), bs=$('#bSkip'); const ok=fastOK();
+  const ft=isCheck()?'':(!FF?'Fast Forward ⏩':ok?'⏩ 2x (tap for normal)':'⏩ 1x · key moment');
+  if(bf.dataset.t!==ft){ bf.dataset.t=ft; bf.textContent=ft; bf.style.display=isCheck()?'none':''; }
+  bf.classList.toggle('on',FF&&ok); bf.classList.toggle('slowed',FF&&!ok);
+  const st=NEXT_NAME[MOD]?`Skip to ${NEXT_NAME[MOD]} ▶`:'';
+  if(bs.dataset.t!==st){ bs.dataset.t=st; bs.textContent=st; bs.style.display=st?'':'none'; }
+}
+$('#bFast').onclick=()=>{ FF=!FF; if(FF&&!isCheck()){ setCoach(fastOK()?'<b>Fast Forward on.</b> I\'ll drop back to normal speed for the important moments.':'<b>Fast Forward on.</b> This is a key moment, so we\'ll stay at normal speed until it\'s done.'); S.tips.last=performance.now(); } updateFastSkip(); };
+$('#bSkip').onclick=()=>{ const n=ORDER[ORDER.indexOf(MOD)+1]; if(!n) return; stopLoop(); startModule(n); };
 
 renderHub();
 
