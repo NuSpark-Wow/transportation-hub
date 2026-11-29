@@ -328,7 +328,16 @@ details.custbox summary{font-weight:800;color:var(--navy);cursor:pointer}
 .jopt{flex:1 1 200px;text-align:left;background:#173a5e;border:2px solid #2c5c8e;color:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit}
 .jopt b{display:block;font-size:16px} .jopt span{font-size:13px;opacity:.85}
 .jopt.sel{border-color:#ffb627;background:#24507c;box-shadow:0 0 0 2px #ffb627 inset}
-#jsetup{z-index:4}
+#jsetup{z-index:4;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){
+.viewwrap.jopen{height:auto;overflow:visible}
+.viewwrap.jopen #view{display:none}
+.viewwrap.jopen #jsetup{position:relative;inset:auto;min-height:270px;overflow:visible;background:#0f2742}
+#jsetup p{font-size:13px}
+.jrow{gap:6px;margin:8px 0}
+.jopt{flex:1 1 calc(50% - 6px);min-width:0;padding:8px 9px}
+.jopt b{font-size:14px} .jopt span{font-size:11.5px;line-height:1.3;display:block}
+}
 
 .simbar .vol{display:inline-flex;align-items:center;gap:6px;color:#c9d6e6;font-size:12px;font-weight:700;margin-left:4px}
 .simbar .vol input{width:90px;accent-color:#ffb627}
@@ -866,7 +875,7 @@ function startModule(k){
   $('#bShow').style.display = HELP==='tryit'?'block':'none'; $('#bAsk').style.display = isCheck()?'none':'block';
   $('#coachFace').innerHTML = isCheck()?'Exam-<br>iner':'Mr.<br>Paul'; $('#coachFace').classList.toggle('examiner',isCheck());
   $('#cowl').className='cowl '+(d.cowl||''); $('#prop').style.display='none';
-  $('#askfly').classList.remove('show'); $('#jsetup').classList.remove('show'); $('#bHow').style.display='none'; renderActs(null); clearTmp(); paused=false; $('#pausedov').style.display='none'; $('#bPause').textContent='Pause';
+  $('#askfly').classList.remove('show'); $('#jsetup').classList.remove('show'); $('#viewwrap').classList.remove('jopen'); $('#bHow').style.display='none'; renderActs(null); clearTmp(); paused=false; $('#pausedov').style.display='none'; $('#bPause').textContent='Pause';
   $('#preflightTitle').textContent=d.checkTitle; $('#preflightText').textContent=d.checkText;
   if(k==='start') openPreflight(); else { $('#preflight').classList.remove('show'); S.engine=true; engineSound(true); }
   setCoach(openingLine(k)); S.tips.last=performance.now()+4000;
@@ -2273,7 +2282,7 @@ $('#bHow').onclick=async()=>{
     out.querySelector('.loading').outerHTML=md(a); }catch(e){ const l=out.querySelector('.loading'); if(l) l.remove(); }
 };
 /* journey setup overlay */
-function showJSetupLater(){ setTimeout(()=>{ const ov=$('#jsetup'); ov.classList.add('show'); renderJSetup(); },30); }
+function showJSetupLater(){ setTimeout(()=>{ const ov=$('#jsetup'); ov.classList.add('show'); $('#viewwrap').classList.add('jopen'); ov.scrollTop=0; renderJSetup(); },30); }
 function renderJSetup(){
   if(isCheck()) JOPT.style='none'; else if(JOPT.style==='none') JOPT.style=HELP==='tryit'?'try':'steps';
   const b=(grp,val,label,sub)=>`<button class="jopt ${JOPT[grp]===val?'sel':''}" data-g="${grp}" data-v="${val}"><b>${label}</b><span>${sub}</span></button>`;
@@ -2283,7 +2292,7 @@ function renderJSetup(){
    ${isCheck()?'<p>Checkride: problems come with no help. You\'re graded on each one.</p>':''}`;
   $('#jsetupBody').querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{ const g=x.dataset.g; JOPT[g]=g==='len'?+x.dataset.v:x.dataset.v; renderJSetup(); });
 }
-$('#jgo').onclick=()=>{ $('#jsetup').classList.remove('show'); const s=S; s.J.dur=JOPT.len*60; s.J.type=JOPT.type; s.J.style=isCheck()?'none':JOPT.style; s.J.times=[];
+$('#jgo').onclick=()=>{ $('#jsetup').classList.remove('show'); $('#viewwrap').classList.remove('jopen'); if(typeof resize==='function') resize(); const s=S; s.J.dur=JOPT.len*60; s.J.type=JOPT.type; s.J.style=isCheck()?'none':JOPT.style; s.J.times=[];
   if(s.J.type==='trouble'){ for(let t=90;t<s.J.dur-45;t+=180) s.J.times.push(t); } s.preflight=false; s.J.factT=s.t+35;
   setCoach(openingLine('journey')+(s.J.type==='trouble'?` First problem in ${fmtT(s.J.times[0])}. ${s.J.style==='try'?'Try handling each one yourself.':s.J.style==='steps'?'I\'ll walk you through each one.':''}`:' Sit back and enjoy the view.'));
   S.tips.last=performance.now()+5000; $('#bHow').style.display='none'; };
