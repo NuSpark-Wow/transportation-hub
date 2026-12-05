@@ -34,7 +34,7 @@
     var title = reason === "budget" ? "You've reached this month's limit" : reason === "preview" ? "This is a members feature" : "You've used your tries";
     var text = reason === "budget"
       ? "Your membership has hit its monthly usage limit. It resets at the start of next month. Questions? Contact us at nusparklearnwow.com/support."
-      : "Join LearnWow to unlock all 40+ experiences. 7-day trial, then $29.99/month. Cancel anytime.";
+      : "Join LearnWow to unlock all 50+ experiences. 7-day trial, then $29.99/month. Cancel anytime.";
     var box = document.createElement("div");
     box.setAttribute("style", "position:fixed;inset:0;z-index:2147483647;background:rgba(10,25,60,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif");
     var btn = "display:inline-block;margin:6px;padding:14px 28px;border-radius:40px;font-weight:800;font-size:17px;text-decoration:none;";
@@ -67,7 +67,7 @@
       nudged = true;
       var n = document.createElement("div");
       n.setAttribute("style", "position:fixed;left:12px;bottom:58px;z-index:2147483646;max-width:300px;background:#fff;color:#123166;border-radius:14px;padding:12px 14px;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 10px 26px rgba(0,0,0,.3);border-top:4px solid #F2B33D");
-      n.innerHTML = '<b>One try left!</b><br>Members get every one of the 40+ experiences, with no limits. Start with a 7-day trial and cancel anytime.<div style="margin-top:8px"><a target="_top" href="' + JOIN + '" style="background:#F2B33D;color:#123166;font-weight:800;padding:7px 14px;border-radius:999px;text-decoration:none">See membership</a> <button type="button" style="background:none;border:0;color:#123166;text-decoration:underline;cursor:pointer;font-size:13px">Got it</button></div>';
+      n.innerHTML = '<b>One try left!</b><br>Members get every one of the 50+ experiences, with no limits. Start with a 7-day trial and cancel anytime.<div style="margin-top:8px"><a target="_top" href="' + JOIN + '" style="background:#F2B33D;color:#123166;font-weight:800;padding:7px 14px;border-radius:999px;text-decoration:none">See membership</a> <button type="button" style="background:none;border:0;color:#123166;text-decoration:underline;cursor:pointer;font-size:13px">Got it</button></div>';
       n.querySelector("button").onclick = function () { n.remove(); };
       (document.body || document.documentElement).appendChild(n);
       setTimeout(function () { if (n.parentNode) n.remove(); }, 15000);
@@ -236,6 +236,50 @@ h2.sec{color:var(--navy);margin:18px 0 8px;font-size:20px}
 .stats b{display:block;font-size:20px;color:var(--navy)} .stats small{color:var(--muted)}
 .report{border-top:2px solid #e3ebf5;margin-top:12px;padding-top:8px}
 .loading{color:var(--muted);font-style:italic}
+/* moving hourglass (Learn...Wow! waiting indicator) */
+.hg{display:inline-block;width:34px;height:48px;position:relative;animation:hgflip 2.4s ease-in-out infinite;flex:none}
+.hg:before,.hg:after{content:"";position:absolute;left:0;width:34px;height:22px;border:3px solid #ffb627;box-sizing:border-box}
+.hg:before{top:0;border-radius:4px 4px 50% 50%/4px 4px 100% 100%;background:linear-gradient(#0f2742,#0f2742) center bottom/100% 0 no-repeat;animation:hgdrain 2.4s linear infinite}
+.hg:after{bottom:0;border-radius:50% 50% 4px 4px/100% 100% 4px 4px;background:linear-gradient(#0f2742,#0f2742) center bottom/100% 0 no-repeat;animation:hgfill 2.4s linear infinite}
+.loading.small .hg{transform:scale(.75);animation-name:hgflipsm}
+.hg-sm{transform:scale(.5);margin:-12px -8px;animation-name:hgflipxs}
+@keyframes hgdrain{0%{background-size:100% 70%}80%,100%{background-size:100% 0}}
+@keyframes hgfill{0%{background-size:100% 0}80%,100%{background-size:100% 70%}}
+@keyframes hgflip{0%,80%{transform:rotate(0)}100%{transform:rotate(180deg)}}
+@keyframes hgflipsm{0%,80%{transform:scale(.75) rotate(0)}100%{transform:scale(.75) rotate(180deg)}}
+@keyframes hgflipxs{0%,80%{transform:scale(.5) rotate(0)}100%{transform:scale(.5) rotate(180deg)}}
+/* realistic AI image under each step photo */
+.photo .ph img.on{cursor:zoom-in}
+.ai-area{padding:0 10px 10px}
+.ai-btn{display:block;width:100%;border:2px solid #0f2742;background:#fff;color:#0f2742;border-radius:999px;padding:9px 12px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;min-height:42px}
+.ai-btn:hover{background:#eef5fc}
+.ai-wait{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:13.5px;font-weight:700;padding:6px 2px}
+.ai-pic img{width:100%;border-radius:10px;display:block;cursor:zoom-in;margin-top:4px}
+.ai-label{font-size:12px;color:#b45309;font-weight:800;margin:6px 0}
+.ai-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ai-dl{border:1px solid #c9d2db;background:#f4f7fa;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.ai-tweak{margin-top:8px}
+.ai-tweak label{display:block;font-size:12.5px;font-weight:800;color:var(--steel);margin-bottom:4px}
+.ai-trow{display:flex;gap:6px}
+.ai-trow input{flex:1;min-width:0;border:1px solid #c9d2db;border-radius:9px;padding:8px 9px;font:inherit;font-size:16px;outline:none}
+.ai-trow input:focus{border-color:#0f2742}
+.ai-trow button{flex:none;border:0;border-radius:9px;background:#0f2742;color:#fff;font-weight:800;padding:0 12px;cursor:pointer}
+.ai-trow button:disabled{opacity:.5}
+.ai-hint{font-size:11.5px;color:var(--soft);margin-top:4px}
+.ai-note{font-size:12.5px;color:#9a3412;margin-top:6px}
+/* tap to enlarge: opens right where the picture is */
+.lwlb{position:absolute;left:0;right:0;top:0;background:rgba(10,16,24,.93);display:none;z-index:99999;padding:0 12px}
+.lwlb-in{position:relative;max-width:1100px;margin:0 auto;padding:52px 0 24px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.lwlb img{width:100%;height:auto;border-radius:10px;background:#fff}
+.lwlb .x{position:absolute;top:4px;right:0;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:30px;cursor:pointer;line-height:1}
+.lwlb .lbl{color:#ffb627;font-size:13px;font-weight:700}
+.lwlb .dl{border:1px solid #ffb627;background:transparent;color:#ffb627;border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer}
+.lwlb .hide,.ai-area .hide{display:none !important}
+@media print{.ai-btn,.ai-tweak,.ai-dl,.lwlb{display:none !important}}
+#aiSlot .ai-area{padding:10px 0 0}
+p.loading{display:flex;align-items:center;gap:8px}
+.hide{display:none !important}
+
 .another{background:#eef4fb;border-radius:12px;padding:12px;margin-top:14px}
 footer.ft{text-align:center;color:var(--muted);font-size:12px;padding:18px 0}
 /* v3 additions */
@@ -380,7 +424,7 @@ details.custbox summary{font-weight:800;color:var(--navy);cursor:pointer}
         <div class="ex" style="margin-top:6px">Pick the landscape, time of day and weather for each part, plus the wind.</div>
         <div id="custom"></div>
       </details>
-      <div class="routecard" id="routeCard"></div>
+      <div class="routecard" id="routeCard"></div><div id="aiSlot"></div>
     </div>
 
     <div class="panelcard">
@@ -486,7 +530,7 @@ details.custbox summary{font-weight:800;color:var(--navy);cursor:pointer}
       </div>
       <div class="report">
         <h3 style="color:var(--navy);margin:6px 0" id="reportTitle">Mr. Paul's Debrief</h3>
-        <div class="answer" id="report"><p class="loading">Mr. Paul is writing your debrief...</p></div>
+        <div class="answer" id="report"><p class="loading"><span class="hg hg-sm" aria-hidden="true"></span>Mr. Paul is writing your debrief...</p></div>
       </div>
       <div class="ask" style="box-shadow:none;background:#f6f9fd">
         <label for="askr">Got a question about how it went?</label>
@@ -523,6 +567,7 @@ details.custbox summary{font-weight:800;color:var(--navy);cursor:pointer}
   <div class="noprint"><button class="btn pri" id="cpPrint">Print</button> <button class="btn ghost" id="cpClose">Close</button></div>
 </div></div>
 
+<div class="lwlb" id="lwlb"><div class="lwlb-in" id="lwlbIn"><button class="x" aria-label="Close" id="lwlbX">&times;</button><img id="lwlbImg" alt=""><div class="lbl hide" id="lwlbLbl">AI illustration, not a real photo</div><button class="dl hide" id="lwlbDl">&#11015; Download Picture</button></div></div>
 <script type="module">
 import * as THREE from 'three';
 const $ = s => document.querySelector(s);
@@ -572,6 +617,95 @@ function mkTrip(label,bearing,brief,dep,enr,arr,facts){ return {label,bearing,rw
 function tripFacts(t,i){ if(t.facts) return t.facts; const p=V().factPool; return [p[i%p.length],p[(i+3)%p.length],p[(i+6)%p.length]]; }
 let ROUTE=null, ROUTE_I=-1;
 
+/* ---------- "See a Realistic AI Image" (Gemini, made only when tapped, kept for this visit only) ---------- */
+const aiMem = {};
+function aiEl(tag, props, ...kids){
+  const n = document.createElement(tag);
+  for (const k in (props || {})) {
+    if (k === "text") n.textContent = props[k];
+    else if (k === "class") n.className = props[k];
+    else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), props[k]);
+    else n.setAttribute(k, props[k]);
+  }
+  kids.forEach(c => n.append(c));
+  return n;
+}
+
+function aiArea(desc){
+  const key = desc.slice(0, 300);
+  const box = aiEl("div", { class: "ai-area" });
+  const btn = aiEl("button", { class: "ai-btn", type: "button", text: "✨ See a Realistic AI Image" });
+  const wait = aiEl("div", { class: "ai-wait hide" }, aiEl("span", { class: "hg hg-sm", "aria-hidden": "true" }), aiEl("span", { text: "Making a realistic picture (about 30 seconds)…" }));
+  const note = aiEl("div", { class: "ai-note hide" });
+  const pic = aiEl("div", { class: "ai-pic hide" });
+  box.append(btn, wait, pic, note);
+  let cur = null, tweaks = 0;
+  const show = d => {
+    cur = d; pic.innerHTML = "";
+    const im = aiEl("img", { src: "data:" + d.type + ";base64," + d.data, alt: "AI illustration", title: "Tap to see it bigger" });
+    im.addEventListener("click", () => openBig(im, cur));
+    const input = aiEl("input", { type: "text", maxlength: "200", autocomplete: "off", "aria-label": "Change the picture" });
+    const go = aiEl("button", { type: "button", text: "Update" });
+    const tweak = async () => {
+      const change = input.value.trim(); if (!change) return;
+      if (tweaks >= 4) { note.textContent = "That's the most changes for one picture."; note.classList.remove("hide"); return; }
+      go.disabled = true; note.classList.add("hide"); wait.classList.remove("hide");
+      try { const d2 = await callAi({ prompt: desc, edit: cur, change }); tweaks++; aiMem[key] = d2; show(d2); }
+      catch(e){ note.textContent = e.message; note.classList.remove("hide"); go.disabled = false; }
+      wait.classList.add("hide");
+    };
+    go.onclick = tweak; input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); tweak(); } });
+    pic.append(im, aiEl("div", { class: "ai-label", text: "AI illustration, not a real photo" }),
+      aiEl("div", { class: "ai-row" }, aiEl("button", { class: "ai-dl", type: "button", text: "⬇ Download Picture", onclick: () => downloadPic(cur) })),
+      aiEl("div", { class: "ai-tweak" }, aiEl("label", { text: "Change the picture?" }), aiEl("div", { class: "ai-trow" }, input, go),
+        aiEl("div", { class: "ai-hint", text: "Examples: show the cockpit · show it at night · zoom in closer" })));
+    pic.classList.remove("hide"); btn.classList.add("hide");
+  };
+  if (aiMem[key]) show(aiMem[key]);
+  btn.onclick = async () => {
+    btn.classList.add("hide"); note.classList.add("hide"); wait.classList.remove("hide");
+    try { const d = await callAi({ prompt: desc }); aiMem[key] = d; show(d); }
+    catch(e){ note.textContent = e.message; note.classList.remove("hide"); btn.textContent = "✨ Try the Realistic AI Image again"; btn.classList.remove("hide"); }
+    wait.classList.add("hide");
+  };
+  return box;
+}
+async function callAi(body){
+  const r = await fetch("/api/aiimage", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.data) throw new Error(d.error || d.message || "The picture couldn't be made this time.");
+  return { type: d.type, data: d.data };
+}
+function downloadPic(d){
+  if (!d) return;
+  const bytes = Uint8Array.from(atob(d.data), c => c.charCodeAt(0));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([bytes], { type: d.type }));
+  const name = (typeof V === "function" && V() && V().name) || "transportation-hub";
+  a.download = String(name).replace(/[^a-z0-9 _-]+/gi, "").trim().replace(/\s+/g, "-").toLowerCase().slice(0, 50) + "-ai-image." + (d.type.indexOf("jpeg") > -1 ? "jpg" : "png");
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+/* tap any picture to see it bigger (opens where the picture is) */
+let bigPic = null;
+function openBig(imgEl, aiData){
+  const lb = document.getElementById("lwlb"); if (!lb || !imgEl.src) return;
+  bigPic = aiData;
+  document.getElementById("lwlbImg").src = imgEl.src;
+  document.getElementById("lwlbLbl").classList.toggle("hide", !aiData);
+  document.getElementById("lwlbDl").classList.toggle("hide", !aiData);
+  const top = imgEl.getBoundingClientRect().top + window.scrollY;
+  lb.style.height = Math.max(document.documentElement.scrollHeight, top + 1400) + "px";
+  document.getElementById("lwlbIn").style.marginTop = Math.max(0, top - 60) + "px";
+  lb.style.display = "block";
+}
+function closeBig(){ const lb = document.getElementById("lwlb"); if (lb) lb.style.display = "none"; }
+document.addEventListener("click", e => {
+  const t = e.target; if (!t || !t.id) return;
+  if (t.id === "lwlbX" || t.id === "lwlbImg" || t.id === "lwlb" || t.id === "lwlbIn") closeBig();
+  if (t.id === "lwlbDl") downloadPic(bigPic);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeBig(); });
+
 /* ---------- SCREENS ---------- */
 function show(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id==='s-'+id));
@@ -609,6 +743,8 @@ function renderRoute(){
     <div class="chips">${legChips(d.partNames[0],r.dep)}${legChips(d.partNames[1],r.enr)}${legChips(d.partNames[2],r.arr)}</div>
     ${r.briefing?`<div><b>Mr. Paul's briefing:</b> ${esc(r.briefing)}</div>`:''}
     ${r.facts&&r.facts.length?`<div style="margin-top:6px"><b style="color:var(--amber)">Wow...Who Knew?</b><ul>${r.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`:''}`;
+  { const slot=$('#aiSlot'); if(slot){ const lg=r.dep||{}; slot.innerHTML='';
+    slot.appendChild(aiArea('A realistic photo of a '+(d.aiName||d.title)+' on this trip: '+r.label+'. Setting: '+[(d.biomeNames||BMN)[lg.biome],TMN[lg.time],(WXN[lg.weather]||'')].filter(Boolean).join(', ')+'. Show the whole vehicle clearly in its real surroundings.')); } }
   buildMods();
 }
 function renderCustom(){
@@ -929,7 +1065,7 @@ $('#askflyClose').onclick=()=>{ $('#askfly').classList.remove('show'); if(paused
 let flyHistory=[];
 $('#askflyBtn').onclick=async()=>{
   const q=$('#askflyQ').value.trim(); if(!q) return; const out=$('#askflyOut'); S.asks++;
-  out.innerHTML='<p class="loading">Mr. Paul is thinking...</p>'; $('#askflyQ').value='';
+  out.innerHTML='<p class="loading"><span class="hg hg-sm" aria-hidden="true"></span>Mr. Paul is thinking...</p>'; $('#askflyQ').value='';
   try{ const a=await callAI({mode:'question',question:q,run:liveSnapshot(),history:flyHistory.slice(-4)}); flyHistory.push({q,a}); out.innerHTML=`<div class="q">${esc(q)}</div>`+md(a); }
   catch(e){ out.innerHTML='<p>Mr. Paul couldn\'t answer right now. Try again in a minute.</p>'; }
 };
@@ -1117,14 +1253,14 @@ async function callAIRaw(body){
 }
 async function callAI(body){ const j=await callAIRaw(body); if(!j.text) throw new Error('No answer'); return j.text; }
 async function getDebrief(){
-  $('#report').innerHTML=`<p class="loading">${isCheck()?'The examiner':'Mr. Paul'} is writing your debrief...</p>`;
+  $('#report').innerHTML=`<p class="loading"><span class="hg hg-sm" aria-hidden="true"></span>${isCheck()?'The examiner':'Mr. Paul'} is writing your debrief...</p>`;
   try{ lastReport=await callAI({mode:'debrief',run:lastPayload}); $('#report').innerHTML=md(lastReport); }
   catch(e){ lastReport=fallbackReport(); $('#report').innerHTML=md(lastReport)+'<p class="loading">(The full debrief couldn\'t load right now. Try again in a minute.)</p>'; }
 }
 function fallbackReport(){ const p=lastPayload; return `### How It Went\n${p.message}\n\n### Your Numbers\n${Object.entries(p.stats).map(([k,v])=>`- **${k}:** ${v}`).join('\n')}\n\n### Try This Next Time\n${mod().learn.map(l=>'- '+l.replace(/<\/?b>/g,'**')).join('\n')}`; }
 async function ask(inputSel,outSel,withRun){
   const q=$(inputSel).value.trim(); if(!q) return;
-  const out=$(outSel); out.insertAdjacentHTML('beforeend',`<div class="q">${esc(q)}</div><p class="loading">Mr. Paul is thinking...</p>`); $(inputSel).value='';
+  const out=$(outSel); out.insertAdjacentHTML('beforeend',`<div class="q">${esc(q)}</div><p class="loading"><span class="hg hg-sm" aria-hidden="true"></span>Mr. Paul is thinking...</p>`); $(inputSel).value='';
   try{ const a=await callAI({mode:'question',question:q,history:chatHistory.slice(-6),run:withRun?lastPayload:{vehicle:V().aiName,trip:ROUTE?tripInfo():null},report:withRun?lastReport.slice(0,4000):null});
     chatHistory.push({q,a}); out.querySelector('.loading:last-of-type').outerHTML=md(a); }
   catch(e){ out.querySelector('.loading:last-of-type').textContent='Mr. Paul couldn\'t answer right now. Try again in a minute.'; }
@@ -2300,7 +2436,7 @@ $('#bHow').onclick=async()=>{
   if(!r){ modal('Not yet','Finish handling the problem first (or wait until it\'s over), then tap How did I do?'); return; }
   if(running&&!paused) togglePause(); $('#pausedov').style.display='none'; $('#askfly h3').textContent='How did I do?'; $('#askfly').classList.add('show');
   const out=$('#askflyOut'); const L=r.grade>=85?'A':r.grade>=70?'B':r.grade>=55?'C':r.grade>=40?'D':'Needs work';
-  out.innerHTML=`<h4>${esc(r.title)}: ${L} (${r.grade}/100)</h4><ul>${r.steps.map(x=>`<li>${x.done?'✅':'❌'} ${esc(x.step)}</li>`).join('')}</ul><p><b>Why it matters:</b> ${esc(r.lesson)}</p><p class="loading">Mr. Paul is adding his thoughts...</p>`;
+  out.innerHTML=`<h4>${esc(r.title)}: ${L} (${r.grade}/100)</h4><ul>${r.steps.map(x=>`<li>${x.done?'✅':'❌'} ${esc(x.step)}</li>`).join('')}</ul><p><b>Why it matters:</b> ${esc(r.lesson)}</p><p class="loading"><span class="hg hg-sm" aria-hidden="true"></span>Mr. Paul is adding his thoughts...</p>`;
   try{ const a=await callAI({mode:'question',question:`How did I do handling "${r.title}"? Give me a quick, friendly grade and two specific tips.`,run:{vehicle:V().aiName,problem:r.title,correctSteps:r.steps,secondsTaken:r.took,solved:r.solved,lesson:r.lesson}});
     out.querySelector('.loading').outerHTML=md(a); }catch(e){ const l=out.querySelector('.loading'); if(l) l.remove(); }
 };
